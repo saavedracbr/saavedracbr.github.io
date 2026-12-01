@@ -1,0 +1,208 @@
+---
+/**
+ * Lámina del post del BSG: "Corregí mi modelo y el error subió".
+ * Una sola lámina, así que `npm run carruseles` la saca también en PNG
+ * (`docs/marca/lamina-bsg.png`), que es la que va al post como imagen.
+ * Los 4 pasos, las 2 cifras y la frase final salen del caso `juego-de-negocios`
+ * (casos.ts). Solo lleva las cifras aprobadas: el 31.8 % es el error en utilidad
+ * neta (WAPE), nunca un error de pronóstico de demanda, y no hay cifra anterior.
+ */
+import Carrusel from '../../../components/marca/Carrusel.astro';
+import PieLamina from '../../../components/marca/PieLamina.astro';
+import { casos } from '../../../data/casos.ts';
+
+const caso = casos.find((c) => c.slug === 'juego-de-negocios');
+const replica = caso?.diagramas.find((d) => d.titulo === 'La réplica del BSG');
+const ingresos = caso?.cifras.find((c) => c.valor === '7 %');
+const utilidad = caso?.cifras.find((c) => c.valor === '31.8 % → 17.0 %');
+const LECCION = 'preferí un modelo honesto a una cifra bonita';
+const subio = caso?.resultado.find((r) => r.includes('el error subió antes de bajar') && r.includes(LECCION));
+if (!caso || replica?.pasos.length !== 4 || !ingresos || !utilidad || !subio) {
+  throw new Error('carrusel/bsg: falta el caso Juego de Negocios, los 4 pasos de la réplica, sus 2 cifras o la frase del resultado.');
+}
+
+const [desde, hasta] = utilidad.valor.split(' → ');
+// Que una cifra no quede sola al final de la línea ("en 8 / años").
+const juntar = (t: string) => t.replace(/(\d) /g, '$1\u00a0');
+---
+
+<Carrusel titulo="Lámina: corregí mi modelo y el error subió">
+  <section class="lamina">
+    <p class="antetitulo">{caso.estado} · Business Strategy Game</p>
+    <h2 class="titulo">Corregí mi modelo<br />y el error subió.</h2>
+    <ol class="flujo">
+      {
+        replica.pasos.map((p, i) => (
+          <li class:list={{ clave: i === replica.pasos.length - 1 }}>
+            <span class="numero">{i + 1}</span>
+            <span class="paso">
+              <span class="titulo-paso">{p.titulo}</span>
+              <span class="detalle">{p.detalle}</span>
+            </span>
+          </li>
+        ))
+      }
+    </ol>
+    <p class="nota">Al corregirlos, el error subió antes de bajar.</p>
+    <div class="cifras">
+      <p class="cifra">
+        <span class="valor">{ingresos.valor}</span>
+        <span class="etiqueta">{juntar(ingresos.etiqueta)}</span>
+      </p>
+      <p class="cifra">
+        <span class="valor">{desde} <span class="flecha">→</span> {hasta}</span>
+        <span class="etiqueta">{juntar(utilidad.etiqueta)}</span>
+      </p>
+    </div>
+    <p class="leccion">Preferí un modelo honesto a una cifra bonita.</p>
+    <PieLamina numero={1} total={1} />
+  </section>
+</Carrusel>
+
+<style>
+  /* Más chico que el h2 de las láminas, para que cada frase quepa en su línea. */
+  .titulo {
+    font-size: 60px;
+  }
+
+  .flujo {
+    position: relative;
+    margin-top: 34px;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 12px;
+  }
+
+  /* La línea que une los números, por detrás de ellos. */
+  .flujo::before {
+    content: '';
+    position: absolute;
+    left: 27px;
+    top: 44px;
+    bottom: 44px;
+    width: 3px;
+    background: #c3ccd8;
+  }
+
+  .flujo li {
+    position: relative;
+    display: grid;
+    grid-template-columns: 56px 1fr;
+    gap: 26px;
+    align-items: center;
+  }
+
+  .numero {
+    width: 56px;
+    height: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: #ffffff;
+    border: 3px solid #3f8fc4;
+    color: #145c8c;
+    font-family: var(--font-mono), Consolas, monospace;
+    font-size: 25px;
+    font-weight: 600;
+  }
+
+  .paso {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 11px 28px;
+    border-radius: 18px;
+    background: #ffffff;
+    border: 2px solid #d5dbe3;
+  }
+
+  .titulo-paso {
+    font-size: 33px;
+    font-weight: 600;
+    line-height: 1.2;
+    color: #151a21;
+  }
+
+  .detalle {
+    font-size: 27px;
+    line-height: 1.3;
+    color: #4a5563;
+  }
+
+  /* El paso que cuenta la historia del post. */
+  .clave .numero {
+    background: #145c8c;
+    border-color: #145c8c;
+    color: #ffffff;
+  }
+
+  .clave .paso {
+    background: #145c8c;
+    border-color: #145c8c;
+  }
+
+  .clave .titulo-paso {
+    color: #ffffff;
+  }
+
+  .clave .detalle {
+    color: #cfe3f1;
+  }
+
+  .nota {
+    margin-top: 14px;
+    margin-left: 82px;
+    padding: 13px 28px;
+    border: 3px dashed #9a3b3b;
+    border-radius: 18px;
+    color: #9a3b3b;
+    font-size: 29px;
+    line-height: 1.3;
+  }
+
+  .cifras {
+    margin-top: 28px;
+    display: grid;
+    /* La cifra larga marca el ancho de su tarjeta; la otra toma el resto. */
+    grid-template-columns: minmax(0, 1fr) min-content;
+    gap: 18px;
+  }
+
+  .cifra {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 18px 26px;
+    border-radius: 18px;
+    background: #e3edf5;
+  }
+
+  .valor {
+    font-family: var(--font-mono), Consolas, monospace;
+    font-size: 44px;
+    font-weight: 600;
+    line-height: 1.1;
+    color: #145c8c;
+    white-space: nowrap;
+  }
+
+  .flecha {
+    color: #3f8fc4;
+  }
+
+  .etiqueta {
+    font-size: 24px;
+    line-height: 1.3;
+    color: #2f3a48;
+  }
+
+  .leccion {
+    margin-top: 26px;
+    font-size: 38px;
+    font-weight: 600;
+    line-height: 1.25;
+    color: #145c8c;
+  }
+</style>
