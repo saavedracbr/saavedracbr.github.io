@@ -550,7 +550,8 @@ export const certificados: Certificado[] = [
 /**
  * Cada habilidad tiene detrás un módulo del ERP, un proyecto o un certificado.
  * SAP solo como el simulador ERPsim, que prueba el motor de Juego de Negocios.
- * Sin Power BI: no se pone hasta tener una pieza que lo pruebe.
+ * Power BI desde el 11 dic. 2026: lo respalda una prueba técnica (Power Query con una
+ * función por archivo, modelo en estrella y medidas DAX). La prueba es privada: no se enlaza.
  */
 export const habilidades: GrupoHabilidades[] = [
   {
@@ -598,8 +599,10 @@ export const habilidades: GrupoHabilidades[] = [
       'SQL',
       'Python',
       'Google Apps Script',
+      'Power BI (Power Query y DAX)',
       'Data Studio',
-      'Google Analytics 4',
+      // Espacios duros: que el CV no parta el nombre en dos líneas.
+      'Google Analytics 4',
       'Git',
       'IA generativa (Claude Code, Gemini API)',
     ],
