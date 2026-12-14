@@ -1,0 +1,23 @@
+{
+  "name": "saavedracbr-video",
+  "private": true,
+  "type": "module",
+  "description": "Videos de LinkedIn hechos por código con Remotion. No forma parte del sitio.",
+  "scripts": {
+    "studio": "remotion studio src/index.ts",
+    "render": "remotion render src/index.ts Huellero ../docs/marca/video-huellero.mp4 --codec h264 --crf 18 --image-format png --pixel-format yuv420p",
+    "portada": "remotion still src/index.ts Huellero ../docs/marca/video-huellero-portada.png --frame=90",
+    "check": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.548",
+    "@remotion/google-fonts": "4.0.548",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "remotion": "4.0.548"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.4",
+    "typescript": "6.0.3"
+  }
+}
