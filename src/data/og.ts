@@ -70,6 +70,24 @@ export const tarjetasOg: TarjetaOg[] = [
       'Supply chain, producto y automatización: un gemelo digital para The Fresh Connection, motores para ERPsim y el BSG, y ULiManager.',
   },
   {
+    // El pitch público de la datatón (public/demos/pasteleria/, sale de `npm run build:publico`
+    // en el repo de la datatón): no es una página de Astro, así que pide esta tarjeta en su og:image.
+    slug: 'pasteleria',
+    antetitulo: 'Datatón CITRAD · participación individual',
+    titulo: 'De 3 Excel a decisiones diarias',
+    bajada:
+      'El pitch de una app de 16 páginas para una pastelería: venta neta, clientes empresa, pronóstico con backtest y la orden de producción. Nombres ficticios.',
+    datos: ['8,818 líneas de venta', '16 páginas', '5 modelos en el backtest'],
+  },
+  {
+    slug: 'prontuario',
+    antetitulo: 'Demo · datos ficticios',
+    titulo: '10 fuentes públicas, 1 reporte',
+    bajada:
+      'Con una placa, Prontuario consulta a la vez las fuentes de un vehículo y su conductor, marca las alertas y arma un reporte con su SHA-256.',
+    datos: ['10 fuentes', 'Consulta asistida si hay captcha', 'Reporte parcial si una fuente cae'],
+  },
+  {
     slug: 'dashboard',
     antetitulo: 'Producto propio · Investigación de mercado',
     titulo: '¿Cómo crece la U. de Lima?',

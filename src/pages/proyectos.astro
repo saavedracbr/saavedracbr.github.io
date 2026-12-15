@@ -5,7 +5,7 @@ import TarjetaProyecto from '../components/TarjetaProyecto.astro';
 import { proyectos, educacion, actividades, type Proyecto } from '../data/perfil.ts';
 import { ruta } from '../utils/rutas.ts';
 
-// Todo lo que no es el ERP de BBA: dos grupos en tarjetas, el resto en una línea
+// Todo lo que no es el ERP de BBA: tres grupos en tarjetas, el resto en una línea
 // cada uno, y después los electivos y las actividades.
 const grupos: { id: Proyecto['grupo']; titulo: string; bajada: string }[] = [
   {
@@ -17,6 +17,11 @@ const grupos: { id: Proyecto['grupo']; titulo: string; bajada: string }[] = [
     id: 'producto',
     titulo: 'Producto propio',
     bajada: 'ULiManager, una app para universitarios que está en alfa, y la investigación de mercado que la sostiene.',
+  },
+  {
+    id: 'datos',
+    titulo: 'Datos y MVPs',
+    bajada: 'Una datatón, un MVP para un cliente y una herramienta de estudio: datos que hay que validar antes de usarlos.',
   },
 ];
 const deGrupo = (grupo: Proyecto['grupo']) => proyectos.filter((p) => p.grupo === grupo);

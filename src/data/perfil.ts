@@ -51,7 +51,7 @@ export interface Proyecto {
   /** Etiqueta corta en la tarjeta: "En alfa", "En curso". */
   estado?: string;
   /** Sección de /proyectos. */
-  grupo: 'supply' | 'producto' | 'otros';
+  grupo: 'supply' | 'producto' | 'datos' | 'otros';
   /** Sale en el CV, en el orden de la lista. */
   enCv: boolean;
   /** Página de este sitio con el detalle. En la web manda sobre `enlace`. */
@@ -351,6 +351,21 @@ export const proyectos: Proyecto[] = [
     enCv: false,
   },
   {
+    slug: 'datathon-citrad',
+    nombre: 'De 3 Excel a decisiones diarias',
+    // Participación individual, sin puesto (decidido el 15 dic.). Los datos venían anonimizados
+    // (Emp007, familia "Alfa", Prod023) y "Pastelería Miraflores" es un nombre ficticio:
+    // el pitch se puede mostrar completo. La app real está detrás de IAP; lo público es el pitch.
+    contexto: 'Datatón CITRAD · participación individual',
+    periodo: 'nov. 2026',
+    resumen:
+      'Tres reportes de ventas de una pastelería convertidos en una app de 16 páginas: venta neta, clientes empresa, pronóstico con backtest, combos y la orden de producción del día.',
+    herramientas: ['Python', 'Streamlit', 'Google Cloud', 'Gemini'],
+    grupo: 'datos',
+    enCv: false,
+    pagina: { etiqueta: 'Ver el pitch', url: '/demos/pasteleria/' },
+  },
+  {
     slug: 'prontuario',
     nombre: 'Prontuario',
     contexto: 'MVP para un estudio de abogados',
@@ -358,8 +373,12 @@ export const proyectos: Proyecto[] = [
     resumen:
       'Con una placa, reúne en un solo reporte PDF lo que dicen varias fuentes públicas: SUNARP, SOAT, SAT, MTC y otras.',
     herramientas: ['Python (FastAPI)', 'React', 'PostgreSQL'],
-    grupo: 'otros',
+    // Desde el 15 dic. se puede usar libremente. La demo es una recreación con datos ficticios,
+    // sin el nombre ni el logo del estudio, ni los proveedores de API.
+    estado: 'Demo con datos ficticios',
+    grupo: 'datos',
     enCv: false,
+    pagina: { etiqueta: 'Probar la demo', url: '/demos/prontuario/' },
   },
   {
     slug: 'organizador-gmail',
@@ -396,14 +415,17 @@ export const proyectos: Proyecto[] = [
   },
   {
     slug: 'casio-procesos',
-    nombre: 'Suite para la calculadora Casio fx-9860GIII',
-    contexto: 'Curso Procesos Industriales',
-    periodo: 'sep.–oct. 2026',
+    nombre: 'Programas para la calculadora Casio fx-9860GIII',
+    // Herramienta de estudio (decidido el 15 dic.): ni aquí ni en el manual público se habla de exámenes.
+    // Procesos Industriales es obligatorio: va solo como contexto, no en listas de cursos.
+    contexto: 'Herramienta de estudio · curso Procesos Industriales',
+    periodo: 'sep.–dic. 2026',
     resumen:
-      'Programas que resuelven los ejercicios del curso con sus fórmulas y tablas: refrigeración, ciclo Rankine, psicrometría y secado.',
-    herramientas: ['MicroPython'],
-    grupo: 'otros',
+      '13 programas para los temas del curso, de la refrigeración a la combustión y la transferencia de calor. Las tablas del libro pasaron del PDF a la calculadora validadas: tenían 23 erratas impresas.',
+    herramientas: ['MicroPython', 'Python', 'OCR'],
+    grupo: 'datos',
     enCv: false,
+    enlace: { etiqueta: 'Ver el manual', url: 'https://fx9860.saavedracbr.com' },
   },
   {
     slug: 'company-game',
@@ -437,6 +459,14 @@ export const actividades: Actividad[] = [
     nombre: 'Círculo Trends & Innovation Marketing',
     detalle: 'U. de Lima · miembro',
     fecha: 'desde sep. 2026',
+    enCv: false,
+  },
+  {
+    // La presentación y el kit son públicos (repo `charla-tim`).
+    nombre: 'Charla «De la idea al MVP con IA»',
+    detalle: 'Ponente en el Círculo Trends & Innovation Marketing · U. de Lima',
+    fecha: '17 nov. 2026',
+    url: 'https://tim.saavedracbr.com/',
     enCv: false,
   },
   {

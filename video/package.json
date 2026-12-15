@@ -7,6 +7,8 @@
     "studio": "remotion studio src/index.ts",
     "render": "remotion render src/index.ts Huellero ../docs/marca/video-huellero.mp4 --codec h264 --crf 18 --image-format png --pixel-format yuv420p",
     "portada": "remotion still src/index.ts Huellero ../docs/marca/video-huellero-portada.png --frame=90",
+    "render:prontuario": "remotion render src/index.ts Prontuario ../docs/marca/video-prontuario.mp4 --codec h264 --crf 18 --image-format png --pixel-format yuv420p",
+    "portada:prontuario": "remotion still src/index.ts Prontuario ../docs/marca/video-prontuario-portada.png --frame=90",
     "check": "tsc --noEmit"
   },
   "dependencies": {

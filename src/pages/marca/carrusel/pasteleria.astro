@@ -1,0 +1,403 @@
+---
+/**
+ * Carrusel del post del 5 ene.: "De 3 Excel a decisiones diarias" (datatón CITRAD).
+ *
+ * Participación individual, sin puesto (decidido el 15 dic.). Los datos de la datatón
+ * venían anonimizados (Emp007, familia "Phi", Prod028) y "Pastelería Miraflores" es
+ * un nombre ficticio. Las cifras salen del pitch (repo de la datatón, que no forma
+ * parte de este build): `pitch/GUION.md` y los agregados de `pitch/src/datos/pitch.json`
+ * del 27 nov. Si el pitch cambia, hay que revisar este archivo a mano.
+ * - Octubre: suma de la columna S/ 158,519.73; venta neta S/ 153,287.19 (3.4 % menos);
+ *   notas de crédito S/ 2,616.27.
+ * - Empresas: 75.4 % de la venta de octubre (65.1 % en setiembre). Por día frente a
+ *   setiembre (30 y 31 días): empresas +44 %, mostrador −12.5 %.
+ * - Los 3 primeros clientes: 28.8 + 24.5 + 21.2 = 74.5 % de la venta a empresas;
+ *   Emp007 = S/ 33,336 = 21.7 % del mes.
+ * - Mostrador por hora en octubre: `horas_b2c.202610`; de 16 a 20 h, 45.2 %.
+ * - Cambio de nivel del 5 oct. (t de Welch): de S/ 1,426 a S/ 1,144 por día.
+ * - Combo estable: Phi → Prod028, lift 3.81 en enero y 2.75 en set.–oct.; 46.9 % de
+ *   los tickets del mostrador lleva un solo producto.
+ * `npm run carruseles` lo imprime a `docs/marca/carrusel-pasteleria.pdf`.
+ */
+import Carrusel from '../../../components/marca/Carrusel.astro';
+import PieLamina from '../../../components/marca/PieLamina.astro';
+
+const TOTAL = 7;
+
+// Venta del mostrador por hora, octubre (% de la venta del mostrador).
+const HORAS: [number, number][] = [
+  [7, 0.2], [8, 1.1], [9, 4.1], [10, 6.5], [11, 9.4], [12, 8.5], [13, 3.8], [14, 6.9],
+  [15, 6.8], [16, 9.4], [17, 12.3], [18, 13.0], [19, 10.5], [20, 6.8], [21, 0.7],
+];
+const enFranja = (h: number) => h >= 16 && h < 20;
+const franja = HORAS.filter(([h]) => enFranja(h)).reduce((s, [, p]) => s + p, 0);
+if (Math.round(franja) !== 45) throw new Error(`carrusel/pasteleria: la franja de 16 a 20 h ya no da 45 % (da ${franja}).`);
+const MAX = Math.max(...HORAS.map(([, p]) => p));
+
+// Venta a empresas de octubre: los 3 primeros clientes y el resto.
+const CLIENTES = [
+  { nombre: 'Emp007', pct: 28.8 },
+  { nombre: 'Emp001', pct: 24.5 },
+  { nombre: 'Emp012', pct: 21.2 },
+];
+const top3 = CLIENTES.reduce((s, c) => s + c.pct, 0);
+if (top3.toFixed(1) !== '74.5') throw new Error(`carrusel/pasteleria: los 3 primeros ya no suman 74.5 % (suman ${top3}).`);
+
+const ACCIONES = [
+  { titulo: 'Reforzar el mostrador de 16 a 20 h', detalle: 'Ahí está el 45 % de su venta.' },
+  { titulo: 'Llenar los martes', detalle: 'Es el día en que las empresas casi no compran.' },
+  { titulo: 'Depender menos de 3 clientes', detalle: 'Hoy son el 74.5 % de la venta a empresas.' },
+  { titulo: 'Sugerir combos en caja', detalle: 'Casi la mitad de los tickets lleva un solo producto.' },
+];
+---
+
+<Carrusel titulo="Carrusel: De 3 Excel a decisiones diarias">
+  <section class="lamina">
+    <p class="antetitulo">Datatón CITRAD · una pastelería, 3 Excel</p>
+    <h1>La suma simple inflaba la venta 3.4&nbsp;%.</h1>
+    <div class="cuentas">
+      <p class="cuenta tachada"><span class="monto">S/ 158,520</span><span class="que">sumando la columna «Monto Total»</span></p>
+      <p class="cuenta"><span class="monto">S/ 153,287</span><span class="que">la venta real de octubre</span></p>
+    </div>
+    <p class="texto">Las notas de crédito venían en positivo y se <span class="acento">sumaban en vez de restarse</span>.</p>
+    <PieLamina numero={1} total={TOTAL} />
+  </section>
+
+  <section class="lamina">
+    <p class="antetitulo">Hallazgo 1 · octubre</p>
+    <h2>Dos negocios en una misma caja</h2>
+    <div class="barra-canales" aria-hidden="true">
+      <span class="b2b" style="width: 75%">Empresas 75&nbsp;%</span>
+      <span class="b2c" style="width: 25%">Mostrador 25&nbsp;%</span>
+    </div>
+    <ul class="puntos">
+      <li>Las empresas tienen menos de la mitad de las líneas de venta, pero hacen <span class="acento">3 de cada 4 soles</span>.</li>
+      <li>Por día, frente a setiembre: empresas <span class="acento">+44&nbsp;%</span>, mostrador <span class="acento">−12.5&nbsp;%</span>.</li>
+    </ul>
+    <PieLamina numero={2} total={TOTAL} />
+  </section>
+
+  <section class="lamina">
+    <p class="antetitulo">Hallazgo 2 · concentración</p>
+    <h2>3 clientes, el 74.5&nbsp;% de la venta a empresas</h2>
+    <ol class="clientes">
+      {
+        CLIENTES.map((c) => (
+          <li>
+            <span class="cliente">{c.nombre}</span>
+            <span class="pista"><span class="relleno" style={`width: ${(c.pct / CLIENTES[0].pct) * 100}%`} /></span>
+            <span class="pct">{c.pct.toFixed(1)}&nbsp;%</span>
+          </li>
+        ))
+      }
+    </ol>
+    <p class="texto">Si se perdiera Emp007, la venta del mes <span class="acento">caería 21.7&nbsp;%</span>.</p>
+    <p class="texto">La base sí crece: 61 empresas compraron en octubre; 21 eran nuevas y 14 dejaron de comprar.</p>
+    <PieLamina numero={3} total={TOTAL} />
+  </section>
+
+  <section class="lamina">
+    <p class="antetitulo">Hallazgo 3 · mostrador por hora</p>
+    <h2>El mostrador vende el 45&nbsp;% de 16 a 20&nbsp;h</h2>
+    <div class="horas" aria-hidden="true">
+      {
+        HORAS.map(([h, p]) => (
+          <span class:list={['hora', enFranja(h) && 'franja']}>
+            <span class="columna" style={`height: ${(p / MAX) * 100}%`} />
+            <span class="etiqueta">{h}</span>
+          </span>
+        ))
+      }
+    </div>
+    <p class="texto">Y el 5 oct. el mostrador cambió de nivel: <span class="acento">de S/ 1,426 a S/ 1,144 por día</span>, con una prueba t de Welch ajustada por día de semana.</p>
+    <PieLamina numero={4} total={TOTAL} />
+  </section>
+
+  <section class="lamina">
+    <p class="antetitulo">Hallazgo 4 · combos</p>
+    <h2>Phi y Prod028 se compran juntos</h2>
+    <div class="lift">
+      <p><span class="valor">3.8</span><span class="periodo">lift en enero</span></p>
+      <p><span class="valor">2.75</span><span class="periodo">lift en set.–oct.</span></p>
+    </div>
+    <p class="texto">Quien lleva la familia Phi tiene <span class="acento">2.75 veces más probabilidad</span> de llevar Prod028: eso mide el lift. Me quedé solo con las reglas estables, las que se repiten en meses distintos.</p>
+    <p class="texto">Casi la mitad de los tickets lleva un solo producto: hay espacio para sugerir el combo en caja.</p>
+    <PieLamina numero={5} total={TOTAL} />
+  </section>
+
+  <section class="lamina">
+    <p class="antetitulo">De los datos a la operación</p>
+    <h2>4 acciones para mañana</h2>
+    <ol class="acciones">
+      {
+        ACCIONES.map((a, i) => (
+          <li>
+            <span class="numero">{i + 1}</span>
+            <span class="accion">
+              <span class="titulo-accion">{a.titulo}</span>
+              <span class="detalle">{a.detalle}</span>
+            </span>
+          </li>
+        ))
+      }
+    </ol>
+    <PieLamina numero={6} total={TOTAL} />
+  </section>
+
+  <section class="lamina">
+    <p class="antetitulo">La app</p>
+    <h2>De 3 Excel a una app de 16 páginas</h2>
+    <ul class="puntos">
+      <li>Venta neta, clientes empresa, pronóstico con backtest, combos y la orden de producción en bandejas.</li>
+      <li>Python, SQLite y Streamlit, con <span class="acento">120 pruebas</span> automáticas.</li>
+      <li>Un copiloto con Gemini que solo puede usar 7 consultas fijas y nunca ve nombres.</li>
+    </ul>
+    <p class="nota">Datos de la datatón con nombres ficticios: Emp007, Prod028, la familia Phi.</p>
+    <p class="enlace">El pitch completo:<br />saavedracbr.com/demos/pasteleria</p>
+    <PieLamina numero={7} total={TOTAL} />
+  </section>
+</Carrusel>
+
+<style>
+  .cuentas {
+    margin-top: 48px;
+    display: grid;
+    gap: 22px;
+  }
+
+  .cuenta {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 24px 32px;
+    border-radius: 20px;
+    background: #ffffff;
+    border: 2px solid #d5dbe3;
+    border-left: 8px solid #3f8fc4;
+  }
+
+  .cuenta .monto {
+    font-family: var(--font-mono), Consolas, monospace;
+    font-size: 64px;
+    font-weight: 600;
+    color: #145c8c;
+  }
+
+  .cuenta .que {
+    font-size: 30px;
+    color: #4a5563;
+  }
+
+  .tachada {
+    border-left-color: #c3ccd8;
+  }
+
+  .tachada .monto {
+    color: #8a95a3;
+    text-decoration: line-through;
+    text-decoration-thickness: 4px;
+  }
+
+  .barra-canales {
+    margin-top: 48px;
+    display: flex;
+    height: 120px;
+    border-radius: 20px;
+    overflow: hidden;
+    font-size: 32px;
+    font-weight: 600;
+  }
+
+  .barra-canales span {
+    display: flex;
+    align-items: center;
+    padding: 0 28px;
+    white-space: nowrap;
+  }
+
+  .b2b {
+    background: #145c8c;
+    color: #ffffff;
+  }
+
+  .b2c {
+    background: #c3ccd8;
+    color: #151a21;
+    font-size: 26px;
+    padding: 0 18px !important;
+  }
+
+  .clientes {
+    margin-top: 44px;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 20px;
+  }
+
+  .clientes li {
+    display: grid;
+    grid-template-columns: 170px 1fr 150px;
+    gap: 20px;
+    align-items: center;
+  }
+
+  .cliente,
+  .pct {
+    font-family: var(--font-mono), Consolas, monospace;
+    font-size: 34px;
+    font-weight: 600;
+  }
+
+  .pct {
+    text-align: right;
+    color: #145c8c;
+  }
+
+  .pista {
+    height: 48px;
+    border-radius: 12px;
+    background: #e3e8ee;
+    overflow: hidden;
+  }
+
+  .relleno {
+    display: block;
+    height: 100%;
+    background: #3f8fc4;
+  }
+
+  .horas {
+    margin-top: 48px;
+    height: 360px;
+    display: grid;
+    grid-template-columns: repeat(15, 1fr);
+    gap: 10px;
+    align-items: end;
+  }
+
+  .hora {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .columna {
+    width: 100%;
+    border-radius: 8px 8px 0 0;
+    background: #c3ccd8;
+  }
+
+  .franja .columna {
+    background: #145c8c;
+  }
+
+  .etiqueta {
+    font-family: var(--font-mono), Consolas, monospace;
+    font-size: 22px;
+    color: #4a5563;
+  }
+
+  .franja .etiqueta {
+    color: #145c8c;
+    font-weight: 600;
+  }
+
+  .lift {
+    margin-top: 44px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+  }
+
+  .lift p {
+    display: flex;
+    flex-direction: column;
+    padding: 24px 32px;
+    border-radius: 20px;
+    background: #ffffff;
+    border: 2px solid #d5dbe3;
+  }
+
+  .lift .valor {
+    font-family: var(--font-mono), Consolas, monospace;
+    font-size: 96px;
+    font-weight: 600;
+    line-height: 1.05;
+    color: #145c8c;
+  }
+
+  .lift .periodo {
+    font-size: 30px;
+    color: #4a5563;
+  }
+
+  .acciones {
+    margin-top: 44px;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 22px;
+  }
+
+  .acciones li {
+    display: grid;
+    grid-template-columns: 76px 1fr;
+    gap: 26px;
+    align-items: center;
+  }
+
+  .numero {
+    width: 76px;
+    height: 76px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: #145c8c;
+    color: #ffffff;
+    font-family: var(--font-mono), Consolas, monospace;
+    font-size: 34px;
+    font-weight: 600;
+  }
+
+  .accion {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 18px 28px;
+    border-radius: 18px;
+    background: #ffffff;
+    border: 2px solid #d5dbe3;
+  }
+
+  .titulo-accion {
+    font-size: 38px;
+    font-weight: 600;
+    line-height: 1.2;
+  }
+
+  .detalle {
+    font-size: 30px;
+    line-height: 1.3;
+    color: #4a5563;
+  }
+
+  .nota {
+    margin-top: 40px;
+    font-size: 28px;
+    color: #4a5563;
+  }
+
+  .enlace {
+    margin-top: 32px;
+    font-family: var(--font-mono), Consolas, monospace;
+    font-size: 36px;
+    font-weight: 600;
+    line-height: 1.35;
+    color: #145c8c;
+  }
+</style>

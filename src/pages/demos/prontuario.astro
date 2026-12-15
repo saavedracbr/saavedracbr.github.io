@@ -1,0 +1,744 @@
+---
+/**
+ * Demo de Prontuario (proyecto `prontuario`, grupo "Datos y MVPs"). Está hecha desde
+ * cero para el sitio, con los datos ficticios de `src/data/demos/prontuario.ts`: no
+ * usa el código ni las placas del MVP, ni nombra al estudio ni a los proveedores de
+ * API. Todo corre en el navegador: no guarda nada ni llama a ningún servidor (el
+ * SHA-256 se calcula con `crypto.subtle`). No lleva una CSP con `connect-src 'none'`
+ * porque bloquearía la analítica del sitio, con la que se miden las visitas del post.
+ */
+import Base from '../../layouts/Base.astro';
+import Contacto from '../../components/Contacto.astro';
+import { FUENTES, FINALIDADES, PLACAS, DNI_DEMO, DIAS_AVISO_SOAT } from '../../data/demos/prontuario.ts';
+import { ruta } from '../../utils/rutas.ts';
+
+const descripcion =
+  'Demo con datos ficticios: una placa, 10 fuentes públicas consultadas a la vez, alertas, consulta asistida donde hay captcha y un reporte con su SHA-256.';
+const enlace =
+  'inline-block rounded-[var(--radius-card)] border border-[var(--borde)] bg-[var(--superficie)] px-4 py-2 font-medium no-underline hover:border-[var(--acento)]';
+const asistidas = FUENTES.filter((f) => f.via === 'asistida').map((f) => f.entidad);
+const listaAsistidas = `${asistidas.slice(0, -1).join(', ')} y ${asistidas.at(-1)}`;
+---
+
+<Base titulo="Demo: Prontuario, 10 fuentes y 1 reporte" descripcion={descripcion} imagen="prontuario">
+  <article class="dp mx-auto max-w-5xl px-4 pb-20 pt-10 sm:px-6 sm:pt-14">
+    <a
+      href={ruta('/proyectos/#datos')}
+      class="no-imprimir text-sm text-[var(--texto-suave)] no-underline hover:text-[var(--acento)]"
+      >← Proyectos: datos y MVPs</a
+    >
+
+    <header class="no-imprimir mt-6">
+      <p class="font-mono text-eyebrow uppercase text-[var(--acento)]">Demo · datos ficticios</p>
+      <h1 class="mt-3 text-4xl font-semibold tracking-tight sm:text-5xl">10 fuentes públicas, 1 reporte</h1>
+      <p class="mt-5 max-w-2xl text-lg text-[var(--texto-suave)]">
+        Prontuario es un MVP que hice para un estudio de abogados: con una placa, consulta a la vez las fuentes públicas
+        de un vehículo y de su conductor, marca lo que requiere atención y arma un solo reporte.
+      </p>
+      <p
+        class="mt-6 max-w-2xl rounded-[var(--radius-card)] border border-dashed border-[var(--borde)] p-4 text-sm text-[var(--texto-suave)]"
+      >
+        Las placas DEMO-01 a DEMO-03 no existen: una placa peruana tiene 6 caracteres. Personas, documentos, pólizas y
+        papeletas son inventados. Es una recreación hecha desde cero para este sitio. Nada se guarda ni se envía: todo
+        pasa en tu navegador.
+      </p>
+      <noscript>
+        <p class="mt-4 font-medium">La demo necesita JavaScript para funcionar.</p>
+      </noscript>
+    </header>
+
+    <section class="no-imprimir mt-12" aria-labelledby="t-consulta">
+      <h2 id="t-consulta" class="dp-h2">1. La consulta</h2>
+      <p class="mt-2 max-w-3xl text-[var(--texto-suave)]">
+        Elige una placa. El DNI del conductor es opcional: sin él, la licencia y el récord no se consultan. La finalidad
+        es obligatoria, como pide la Ley 29733: queda registrada con el usuario y la fecha.
+      </p>
+      <fieldset class="dp-placas mt-5">
+        <legend class="sr-only">Placa</legend>
+        {
+          PLACAS.map((p, i) => (
+            <label>
+              <input type="radio" name="placa" value={p.placa} checked={i === 1} />
+              <span>
+                <span class="dp-placa">{p.placa}</span>
+                <span class="dp-placa-etq">{p.etiqueta}</span>
+                <span class="dp-placa-desc">{p.descripcion}</span>
+              </span>
+            </label>
+          ))
+        }
+      </fieldset>
+      <div class="mt-5 grid max-w-2xl gap-4 sm:grid-cols-2">
+        <label class="dp-control">
+          <span class="dp-etq">Finalidad</span>
+          <select id="f-finalidad" class="dp-campo">
+            {FINALIDADES.map(([v, l]) => <option value={v}>{l}</option>)}
+          </select>
+        </label>
+        <label class="dp-check">
+          <input id="f-conductor" type="checkbox" checked />
+          <span>Incluir al conductor (DNI ficticio {DNI_DEMO})</span>
+        </label>
+      </div>
+      <button id="b-consultar" type="button" class="dp-boton dp-boton-principal mt-6">Consultar las 10 fuentes</button>
+    </section>
+
+    <section class="no-imprimir mt-14" aria-labelledby="t-fuentes">
+      <h2 id="t-fuentes" class="dp-h2">2. Las 10 fuentes, a la vez</h2>
+      <p class="mt-2 max-w-3xl text-[var(--texto-suave)]">
+        Donde hay una API, la consulta es automática. {listaAsistidas} tienen captcha, y el captcha no se evade: la
+        persona consulta el portal oficial y trae el resultado, que queda marcado como asistido. Si una fuente no
+        responde, el reporte sale igual, sin esa sección.
+      </p>
+      <p id="fuentes-resumen" class="mt-4 font-medium" role="status">Elige una placa y pulsa «Consultar».</p>
+      <ol id="fuentes" class="dp-fuentes mt-4"></ol>
+    </section>
+
+    <section class="no-imprimir mt-14" aria-labelledby="t-alertas">
+      <h2 id="t-alertas" class="dp-h2">3. Lo que requiere atención</h2>
+      <p class="mt-2 max-w-3xl text-[var(--texto-suave)]">
+        Las alertas salen de reglas fijas: SOAT vencido o por vencer en {DIAS_AVISO_SOAT} días, revisión técnica
+        desaprobada, papeletas en cobranza coactiva, órdenes de captura, infracciones pendientes y puntos del conductor.
+      </p>
+      <ul id="alertas" class="dp-alertas mt-4" aria-live="polite"></ul>
+    </section>
+
+    <section class="mt-14" aria-labelledby="t-reporte">
+      <h2 id="t-reporte" class="dp-h2 no-imprimir">4. El reporte</h2>
+      <p class="no-imprimir mt-2 max-w-3xl text-[var(--texto-suave)]">
+        Lleva su huella SHA-256: si alguien cambia una sola letra del reporte, la huella cambia. Se puede imprimir o
+        guardar en PDF.
+      </p>
+      <div class="no-imprimir mt-4 flex flex-wrap gap-3">
+        <button id="b-imprimir" type="button" class="dp-boton" disabled>Imprimir o guardar en PDF</button>
+      </div>
+      <div id="reporte" class="dp-reporte mt-5" aria-live="polite">
+        <p class="text-[var(--texto-suave)]">El reporte se arma cuando responden todas las fuentes.</p>
+      </div>
+    </section>
+
+    <nav class="no-imprimir mt-14 flex flex-wrap gap-3" aria-label="Seguir leyendo">
+      <a href={ruta('/proyectos/#datos')} class={enlace}>Datos y MVPs</a>
+      <a href={ruta('/demos/pasteleria/')} class={enlace}>El pitch de la datatón</a>
+    </nav>
+
+    <div class="no-imprimir"><Contacto /></div>
+  </article>
+</Base>
+
+<script>
+  import {
+    DNI_DEMO,
+    FINALIDADES,
+    FUENTES,
+    PLACAS,
+    type Alerta,
+    type Estado,
+    type Resultado,
+  } from '../../data/demos/prontuario.ts';
+
+  type Celda = (Resultado & { asistida?: boolean }) | 'consultando';
+
+  const ETIQUETAS: Record<Estado | 'consultando', string> = {
+    consultando: 'Consultando…',
+    ok: 'Con datos',
+    sin_datos: 'Sin registros',
+    no_disponible: 'No disponible',
+    pendiente: 'Consulta asistida pendiente',
+    no_aplica: 'No aplica',
+  };
+  // Lo que tarda cada fuente en la demo, en milisegundos; la que no responde espera el tope.
+  const DEMORA: Record<string, number> = { vehiculo: 500, sunarp: 1300, soat: 800, citv: 1100, licencia: 900, record: 1500 };
+  const TOPE = 2600;
+
+  const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+  const lista = $<HTMLOListElement>('fuentes');
+  const resumen = $('fuentes-resumen');
+  const alertasUl = $<HTMLUListElement>('alertas');
+  const reporte = $('reporte');
+  const botonImprimir = $<HTMLButtonElement>('b-imprimir');
+  const finalidad = $<HTMLSelectElement>('f-finalidad');
+  const conductor = $<HTMLInputElement>('f-conductor');
+
+  let ronda = 0;
+  let celdas: Record<string, Celda> = {};
+  let consulta: { placa: (typeof PLACAS)[number]; hoy: Date; finalidad: string; conConductor: boolean } | null = null;
+
+  const el = <K extends keyof HTMLElementTagNameMap>(tag: K, clase?: string, texto?: string) => {
+    const n = document.createElement(tag);
+    if (clase) n.className = clase;
+    if (texto !== undefined) n.textContent = texto;
+    return n;
+  };
+  const dos = (n: number) => String(n).padStart(2, '0');
+  const unir = (xs: string[]) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} y ${xs.at(-1)}`);
+  const fechaHora = (d: Date) =>
+    `${dos(d.getDate())}/${dos(d.getMonth() + 1)}/${d.getFullYear()} ${dos(d.getHours())}:${dos(d.getMinutes())}`;
+
+  function consultar() {
+    const placa = PLACAS.find((p) => p.placa === (document.querySelector('input[name="placa"]:checked') as HTMLInputElement).value)!;
+    const esta = ++ronda;
+    consulta = { placa, hoy: new Date(), finalidad: finalidad.value, conConductor: conductor.checked };
+    const automaticas = placa.automaticas(consulta.hoy);
+    const delConductor = placa.conductor(consulta.hoy);
+    celdas = {};
+    for (const f of FUENTES) {
+      if (f.requiere === 'dni' && !consulta.conConductor) {
+        celdas[f.id] = { estado: 'no_aplica', resumen: 'Se necesita el DNI del conductor.' };
+        continue;
+      }
+      celdas[f.id] = 'consultando';
+      const resultado = f.requiere === 'dni' ? delConductor[f.id] : automaticas[f.id];
+      const espera = f.via === 'asistida' ? 300 : resultado.estado === 'no_disponible' ? TOPE : DEMORA[f.id];
+      setTimeout(() => {
+        if (esta !== ronda) return;
+        celdas[f.id] = resultado;
+        dibujar();
+      }, espera);
+    }
+    dibujar();
+  }
+
+  function hacerAsistida(id: string) {
+    if (!consulta) return;
+    celdas[id] = { ...consulta.placa.asistidas(consulta.hoy)[id], asistida: true };
+    dibujar();
+    (lista.querySelector(`[data-fuente="${id}"] .dp-estado`) as HTMLElement | null)?.focus();
+  }
+
+  const listos = () => Object.values(celdas).filter((c): c is Resultado => c !== 'consultando');
+  const cuenta = (e: Estado) => listos().filter((c) => c.estado === e).length;
+  const alertas = (): Alerta[] =>
+    listos()
+      .flatMap((c) => c.alertas ?? [])
+      .sort((a, b) => (a.nivel === b.nivel ? 0 : a.nivel === 'alta' ? -1 : 1));
+
+  function dibujar() {
+    // Las fuentes.
+    lista.replaceChildren(
+      ...FUENTES.map((f) => {
+        const c = celdas[f.id];
+        const estado = c === 'consultando' ? 'consultando' : c.estado;
+        const li = el('li', `dp-fuente dp-${estado}`);
+        li.dataset.fuente = f.id;
+        const cabeza = el('div', 'dp-fuente-cabeza');
+        cabeza.append(el('span', 'dp-fuente-titulo', f.titulo), el('span', 'dp-fuente-entidad', `${f.entidad} · ${f.via === 'api' ? 'API' : 'consulta asistida'}`));
+        const chip = el('span', 'dp-estado', ETIQUETAS[estado] + (c !== 'consultando' && c.asistida ? ' (asistida)' : ''));
+        chip.tabIndex = -1;
+        li.append(cabeza, chip);
+        if (c !== 'consultando') {
+          li.append(el('p', 'dp-fuente-resumen', c.resumen));
+          if (c.estado === 'pendiente') {
+            const b = el('button', 'dp-boton', `Hacer la consulta en ${f.entidad}`) as HTMLButtonElement;
+            b.type = 'button';
+            b.addEventListener('click', () => hacerAsistida(f.id));
+            li.append(b);
+          }
+        }
+        return li;
+      }),
+    );
+
+    const enCurso = Object.values(celdas).filter((c) => c === 'consultando').length;
+    const total = FUENTES.length;
+    resumen.textContent = enCurso
+      ? `Consultando: ${total - enCurso} de ${total} fuentes ya respondieron.`
+      : `${cuenta('ok')} con datos, ${cuenta('sin_datos')} sin registros, ${cuenta('no_disponible')} no disponibles, ${cuenta('pendiente')} con consulta asistida pendiente y ${cuenta('no_aplica')} que no aplican.`;
+
+    // Las alertas.
+    const lasAlertas = alertas();
+    alertasUl.replaceChildren(
+      ...(lasAlertas.length
+        ? lasAlertas.map((a) => el('li', `dp-alerta dp-alerta-${a.nivel}`, a.texto))
+        : [el('li', 'dp-sin-alertas', enCurso ? 'Esperando a las fuentes…' : 'Sin alertas en las fuentes que respondieron.')]),
+    );
+
+    if (enCurso) {
+      botonImprimir.disabled = true;
+      reporte.replaceChildren(el('p', 'text-[var(--texto-suave)]', 'El reporte se arma cuando responden todas las fuentes.'));
+      return;
+    }
+    armarReporte(lasAlertas);
+  }
+
+  async function huella(texto: string): Promise<string> {
+    if (!crypto?.subtle) return 'no disponible en este navegador';
+    const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(texto));
+    return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, '0')).join('');
+  }
+
+  async function armarReporte(lasAlertas: Alerta[]) {
+    if (!consulta) return;
+    const esta = ronda;
+    const { placa, hoy } = consulta;
+    const nombreFinalidad = FINALIDADES.find(([v]) => v === consulta!.finalidad)?.[1] ?? consulta.finalidad;
+    const noDisponibles = FUENTES.filter((f) => (celdas[f.id] as Resultado).estado === 'no_disponible');
+    const pendientes = FUENTES.filter((f) => (celdas[f.id] as Resultado).estado === 'pendiente');
+
+    const contenido = {
+      placa: placa.placa,
+      fecha: fechaHora(hoy),
+      finalidad: nombreFinalidad,
+      conductor: consulta.conConductor ? DNI_DEMO : null,
+      fuentes: FUENTES.map((f) => ({ fuente: f.id, ...(celdas[f.id] as Resultado) })),
+    };
+    const sha = await huella(JSON.stringify(contenido));
+    if (esta !== ronda) return;
+
+    const hoja = el('div', 'dp-hoja');
+    const cab = el('header', 'dp-hoja-cabeza');
+    cab.append(el('p', 'dp-hoja-ante', 'Reporte vehicular consolidado · demo con datos ficticios'), el('h3', 'dp-hoja-titulo', `Placa ${placa.placa}`));
+    const meta = el('dl', 'dp-hoja-meta');
+    for (const [k, v] of [
+      ['Fecha de la consulta', contenido.fecha],
+      ['Finalidad', nombreFinalidad],
+      ['Conductor', consulta.conConductor ? `DNI ${DNI_DEMO}` : 'No incluido'],
+      [
+        'Fuentes',
+        [
+          `${cuenta('ok') + cuenta('sin_datos')} de ${FUENTES.length} con resultado`,
+          cuenta('no_disponible') && `${cuenta('no_disponible')} no disponibles`,
+          cuenta('pendiente') && `${cuenta('pendiente')} pendientes`,
+          cuenta('no_aplica') && `${cuenta('no_aplica')} no aplican`,
+        ]
+          .filter(Boolean)
+          .join(' · '),
+      ],
+    ]) meta.append(el('dt', '', k), el('dd', '', v));
+    cab.append(meta);
+    hoja.append(cab);
+
+    if (noDisponibles.length) {
+      hoja.append(el('p', 'dp-hoja-parcial', `Reporte parcial: no respondieron ${unir(noDisponibles.map((f) => `${f.titulo.toLowerCase()} (${f.entidad})`))}.`));
+    }
+    if (pendientes.length) {
+      hoja.append(el('p', 'dp-hoja-nota', `Consulta asistida pendiente en ${unir(pendientes.map((f) => f.entidad))}.`));
+    }
+
+    const bloqueAlertas = el('section', 'dp-hoja-alertas');
+    bloqueAlertas.append(el('h4', '', lasAlertas.length ? `Alertas (${lasAlertas.length})` : 'Alertas'));
+    const ul = el('ul');
+    if (lasAlertas.length) for (const a of lasAlertas) ul.append(el('li', `dp-alerta dp-alerta-${a.nivel}`, a.texto));
+    else ul.append(el('li', '', 'Ninguna en las fuentes que respondieron.'));
+    bloqueAlertas.append(ul);
+    hoja.append(bloqueAlertas);
+
+    for (const f of FUENTES) {
+      const c = celdas[f.id] as Resultado & { asistida?: boolean };
+      const s = el('section', 'dp-hoja-fuente');
+      const t = el('h4');
+      t.append(el('span', '', f.titulo), el('span', 'dp-hoja-estado', `${f.entidad} · ${ETIQUETAS[c.estado]}${c.asistida ? ' (asistida)' : ''}`));
+      s.append(t, el('p', '', c.resumen));
+      if (c.filas?.length) {
+        const dl = el('dl', 'dp-hoja-filas');
+        for (const [k, v] of c.filas) dl.append(el('dt', '', k), el('dd', '', v));
+        s.append(dl);
+      }
+      hoja.append(s);
+    }
+
+    const pie = el('footer', 'dp-hoja-pie');
+    pie.append(
+      el('p', '', 'Valor referencial. Para un litigio se obtienen la Boleta Informativa Vehicular de SUNARP y el récord oficial del MTC.'),
+      el('p', 'dp-hoja-sha', `SHA-256: ${sha}`),
+      el('p', '', 'saavedracbr.com/demos/prontuario · demo con datos ficticios'),
+    );
+    hoja.append(pie);
+    reporte.replaceChildren(hoja);
+    botonImprimir.disabled = false;
+  }
+
+  $('b-consultar').addEventListener('click', consultar);
+  botonImprimir.addEventListener('click', () => window.print());
+  // Al cambiar la placa, el conductor o la finalidad, la consulta se vuelve a hacer.
+  for (const n of document.querySelectorAll('input[name="placa"], #f-conductor, #f-finalidad')) {
+    n.addEventListener('change', () => consulta && consultar());
+  }
+</script>
+
+<style is:global>
+  /* Las tarjetas y el reporte se dibujan desde el script: estos estilos van prefijados
+     con `dp-` y solo existen en esta página, como los de las otras demos. */
+  .dp {
+    --alta: #b42318;
+    --alta-suave: #fef3f2;
+    --media: #9a3412;
+    --media-suave: #fff7ed;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme='light']) .dp {
+      --alta: #fda29b;
+      --alta-suave: #2b1110;
+      --media: #fdba74;
+      --media-suave: #2a160b;
+    }
+  }
+
+  :root[data-theme='dark'] .dp {
+    --alta: #fda29b;
+    --alta-suave: #2b1110;
+    --media: #fdba74;
+    --media-suave: #2a160b;
+  }
+
+  .dp-h2 {
+    font-size: 1.5rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  .dp-placas {
+    display: grid;
+    gap: 0.75rem;
+    border: 0;
+    padding: 0;
+  }
+
+  @media (min-width: 640px) {
+    .dp-placas {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  .dp-placas label {
+    position: relative;
+  }
+
+  .dp-placas input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  .dp-placas input + span {
+    display: grid;
+    gap: 0.2rem;
+    height: 100%;
+    border: 1px solid var(--borde);
+    border-radius: var(--radius-card);
+    background: var(--superficie);
+    padding: 0.8rem 1rem;
+  }
+
+  .dp-placas input:checked + span {
+    border-color: var(--acento);
+    box-shadow: inset 0 0 0 1px var(--acento);
+  }
+
+  .dp-placas input:focus-visible + span {
+    outline: 2px solid var(--acento);
+    outline-offset: 2px;
+  }
+
+  .dp-placa {
+    font-family: var(--font-mono), Consolas, monospace;
+    font-size: 1.125rem;
+    font-weight: 600;
+  }
+
+  .dp-placa-etq {
+    font-weight: 600;
+    color: var(--acento);
+  }
+
+  .dp-placa-desc {
+    font-size: 0.875rem;
+    color: var(--texto-suave);
+  }
+
+  .dp-control {
+    display: grid;
+    align-content: start;
+    gap: 0.25rem;
+    min-width: 0;
+  }
+
+  .dp-etq {
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--texto-suave);
+  }
+
+  .dp-campo {
+    width: 100%;
+    min-width: 0;
+    border: 1px solid var(--borde);
+    border-radius: 0.375rem;
+    background: var(--superficie);
+    color: var(--texto);
+    padding: 0.45rem 0.6rem;
+    font: inherit;
+    font-size: 0.9375rem;
+  }
+
+  .dp-check {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    align-self: end;
+    padding-bottom: 0.45rem;
+    font-size: 0.9375rem;
+  }
+
+  .dp-check input {
+    width: 1.1rem;
+    height: 1.1rem;
+    accent-color: var(--acento);
+  }
+
+  .dp-boton {
+    border: 1px solid var(--borde);
+    border-radius: var(--radius-card);
+    background: var(--superficie);
+    color: var(--texto);
+    padding: 0.45rem 0.85rem;
+    font: inherit;
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+  }
+
+  .dp-boton:hover:not(:disabled) {
+    border-color: var(--acento);
+    color: var(--acento);
+  }
+
+  .dp-boton:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .dp-boton-principal,
+  .dp-boton-principal:hover:not(:disabled) {
+    border-color: var(--acento);
+    background: var(--acento);
+    color: var(--fondo);
+  }
+
+  .dp-fuentes {
+    display: grid;
+    gap: 0.75rem;
+    padding: 0;
+    list-style: none;
+  }
+
+  @media (min-width: 640px) {
+    .dp-fuentes {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  .dp-fuente {
+    display: grid;
+    align-content: start;
+    gap: 0.5rem;
+    border: 1px solid var(--borde);
+    border-radius: var(--radius-card);
+    background: var(--superficie);
+    padding: 0.9rem 1rem;
+  }
+
+  .dp-fuente-cabeza {
+    display: grid;
+    gap: 0.1rem;
+  }
+
+  .dp-fuente-titulo {
+    font-weight: 600;
+  }
+
+  .dp-fuente-entidad {
+    font-size: 0.8125rem;
+    color: var(--texto-suave);
+  }
+
+  .dp-estado {
+    justify-self: start;
+    border-radius: 999px;
+    padding: 0.15rem 0.6rem;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    background: var(--acento-suave);
+    color: var(--acento);
+  }
+
+  .dp-consultando .dp-estado {
+    background: transparent;
+    color: var(--texto-suave);
+    box-shadow: inset 0 0 0 1px var(--borde);
+  }
+
+  .dp-no_disponible .dp-estado {
+    background: var(--alta-suave);
+    color: var(--alta);
+  }
+
+  .dp-pendiente .dp-estado {
+    background: var(--media-suave);
+    color: var(--media);
+  }
+
+  .dp-no_aplica .dp-estado,
+  .dp-sin_datos .dp-estado {
+    background: transparent;
+    color: var(--texto-suave);
+    box-shadow: inset 0 0 0 1px var(--borde);
+  }
+
+  .dp-fuente-resumen {
+    font-size: 0.9375rem;
+  }
+
+  .dp-fuente .dp-boton {
+    justify-self: start;
+  }
+
+  .dp-alertas,
+  .dp-hoja-alertas ul {
+    display: grid;
+    gap: 0.5rem;
+    padding: 0;
+    list-style: none;
+  }
+
+  .dp-alerta {
+    border-left: 4px solid var(--media);
+    border-radius: 0.375rem;
+    background: var(--media-suave);
+    padding: 0.5rem 0.8rem;
+    font-weight: 500;
+    color: var(--media);
+  }
+
+  .dp-alerta-alta {
+    border-left-color: var(--alta);
+    background: var(--alta-suave);
+    color: var(--alta);
+  }
+
+  .dp-sin-alertas {
+    color: var(--texto-suave);
+  }
+
+  .dp-hoja {
+    display: grid;
+    gap: 1.25rem;
+    max-width: 52rem;
+    border: 1px solid var(--borde);
+    border-radius: var(--radius-card);
+    background: var(--superficie);
+    padding: 1.5rem;
+  }
+
+  .dp-hoja-ante {
+    font-family: var(--font-mono), Consolas, monospace;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--acento);
+  }
+
+  .dp-hoja-titulo {
+    margin-top: 0.25rem;
+    font-size: 1.5rem;
+    font-weight: 600;
+  }
+
+  .dp-hoja-meta,
+  .dp-hoja-filas {
+    display: grid;
+    grid-template-columns: minmax(8rem, max-content) 1fr;
+    gap: 0.25rem 1rem;
+    margin-top: 0.75rem;
+    font-size: 0.9375rem;
+  }
+
+  .dp-hoja-meta dt,
+  .dp-hoja-filas dt {
+    color: var(--texto-suave);
+  }
+
+  .dp-hoja-parcial {
+    border-left: 4px solid var(--alta);
+    padding-left: 0.75rem;
+    font-weight: 600;
+    color: var(--alta);
+  }
+
+  .dp-hoja-nota {
+    border-left: 4px solid var(--media);
+    padding-left: 0.75rem;
+    color: var(--media);
+  }
+
+  .dp-hoja h4 {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.25rem 1rem;
+    margin-bottom: 0.35rem;
+    font-weight: 600;
+  }
+
+  .dp-hoja-fuente {
+    border-top: 1px solid var(--borde);
+    padding-top: 0.9rem;
+  }
+
+  .dp-hoja-estado {
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--texto-suave);
+  }
+
+  .dp-hoja-pie {
+    display: grid;
+    gap: 0.35rem;
+    border-top: 1px solid var(--borde);
+    padding-top: 0.9rem;
+    font-size: 0.8125rem;
+    color: var(--texto-suave);
+  }
+
+  .dp-hoja-sha {
+    font-family: var(--font-mono), Consolas, monospace;
+    overflow-wrap: anywhere;
+    color: var(--texto);
+  }
+
+  @media print {
+    @page {
+      size: A4;
+      margin: 14mm;
+    }
+
+    body {
+      background: #fff;
+    }
+
+    body > header,
+    body > footer,
+    body > a,
+    .no-imprimir {
+      display: none !important;
+    }
+
+    .dp {
+      max-width: none;
+      padding: 0;
+    }
+
+    .dp-hoja {
+      max-width: none;
+      border: 0;
+      padding: 0;
+      font-size: 10.5pt;
+    }
+
+    .dp-hoja-fuente {
+      break-inside: avoid;
+    }
+  }
+</style>

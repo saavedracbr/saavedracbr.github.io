@@ -1,0 +1,184 @@
+---
+/**
+ * Lámina del post del 29 dic.: las 23 erratas de las tablas del curso (programas
+ * para la Casio fx-9860GIII). Una sola lámina: `npm run carruseles` la saca
+ * también en PNG (`docs/marca/lamina-erratas.png`).
+ *
+ * Se presenta como herramienta de estudio (decidido el 15 dic.): sin exámenes.
+ * Las cifras salen del repo `Casio-fx-9860GIII`, que no forma parte de este
+ * build: `data/errata.csv` (23 erratas impresas: 16 de agua, 3 de R-134a y 4 de
+ * fluidos), `data/lectura.csv` (38 celdas leídas a mano), `data/master/` (14
+ * tablas), `calc/` (13 programas) y la suite de pytest (1,378 pruebas el 15 dic.).
+ * El ejemplo es la errata de A.5 a 1.10 MPa, con su evidencia.
+ */
+import Carrusel from '../../../components/marca/Carrusel.astro';
+import PieLamina from '../../../components/marca/PieLamina.astro';
+
+const PASOS = [
+  { titulo: 'Pasar el PDF a datos', detalle: 'OCR y la capa de texto del PDF; 38 celdas se leyeron a mano' },
+  { titulo: 'Validar con la termodinámica', detalle: 'u + Pv = h, hf + hfg = hg, ds = dh/T: 23 erratas impresas' },
+  { titulo: 'Partir los datos', detalle: 'Módulos chicos, uno por bloque de presión, para la memoria de la calculadora' },
+  { titulo: 'Copiar y verificar', detalle: 'Cada archivo llega a la calculadora con su hash comprobado' },
+];
+---
+
+<Carrusel titulo="Lámina: las 23 erratas de las tablas">
+  <section class="lamina">
+    <p class="antetitulo">Herramienta de estudio · Casio fx-9860GIII</p>
+    <h2 class="titulo">Las tablas del libro tenían 23&nbsp;erratas.</h2>
+
+    <div class="errata">
+      <p class="donde">Agua saturada a 1.10 MPa · hg</p>
+      <p class="valores">
+        <span class="impreso">2871.7</span>
+        <span class="flecha">→</span>
+        <span class="corregido">2781.7</span>
+      </p>
+      <p class="prueba">hf + hfg = 781.34 + 2000.4 = 2781.7</p>
+    </div>
+
+    <ol class="flujo">
+      {
+        PASOS.map((p, i) => (
+          <li>
+            <span class="numero">{i + 1}</span>
+            <span class="paso">
+              <span class="titulo-paso">{p.titulo}</span>
+              <span class="detalle">{p.detalle}</span>
+            </span>
+          </li>
+        ))
+      }
+    </ol>
+
+    <p class="cifras">14 tablas · 13 programas · más de 1,300 pruebas</p>
+    <PieLamina numero={1} total={1} />
+  </section>
+</Carrusel>
+
+<style>
+  .titulo {
+    font-size: 62px;
+  }
+
+  .errata {
+    margin-top: 36px;
+    padding: 26px 34px;
+    border-radius: 20px;
+    background: #ffffff;
+    border: 2px solid #d5dbe3;
+    border-left: 8px solid #3f8fc4;
+  }
+
+  .donde {
+    font-family: var(--font-mono), Consolas, monospace;
+    font-size: 24px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #145c8c;
+  }
+
+  .valores {
+    margin-top: 8px;
+    display: flex;
+    align-items: baseline;
+    gap: 22px;
+    font-family: var(--font-mono), Consolas, monospace;
+    font-size: 58px;
+    font-weight: 600;
+  }
+
+  .impreso {
+    color: #8a95a3;
+    text-decoration: line-through;
+    text-decoration-thickness: 4px;
+  }
+
+  .flecha {
+    color: #8a95a3;
+    font-weight: 400;
+  }
+
+  .corregido {
+    color: #145c8c;
+  }
+
+  .prueba {
+    margin-top: 6px;
+    font-family: var(--font-mono), Consolas, monospace;
+    font-size: 27px;
+    color: #4a5563;
+  }
+
+  .flujo {
+    position: relative;
+    margin-top: 32px;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 12px;
+  }
+
+  .flujo::before {
+    content: '';
+    position: absolute;
+    left: 27px;
+    top: 44px;
+    bottom: 44px;
+    width: 3px;
+    background: #c3ccd8;
+  }
+
+  .flujo li {
+    position: relative;
+    display: grid;
+    grid-template-columns: 56px 1fr;
+    gap: 24px;
+    align-items: center;
+  }
+
+  .numero {
+    width: 56px;
+    height: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: #ffffff;
+    border: 3px solid #3f8fc4;
+    color: #145c8c;
+    font-family: var(--font-mono), Consolas, monospace;
+    font-size: 25px;
+    font-weight: 600;
+  }
+
+  .paso {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 10px 26px;
+    border-radius: 18px;
+    background: #ffffff;
+    border: 2px solid #d5dbe3;
+  }
+
+  .titulo-paso {
+    font-size: 32px;
+    font-weight: 600;
+    line-height: 1.2;
+  }
+
+  .detalle {
+    font-size: 26px;
+    line-height: 1.3;
+    color: #4a5563;
+  }
+
+  .cifras {
+    margin-top: 30px;
+    font-family: var(--font-mono), Consolas, monospace;
+    font-size: 28px;
+    color: #145c8c;
+  }
+</style>

@@ -29,7 +29,7 @@ const navegacion: { etiqueta: string; href: string; incluye?: string[] }[] = [
   { etiqueta: 'Inicio', href: '/' },
   { etiqueta: 'ERP', href: '/erp' },
   { etiqueta: 'Casos', href: '/casos', incluye: ['/demos/turnos', '/demos/huellero', '/demos/guia-factura'] },
-  { etiqueta: 'Proyectos', href: '/proyectos', incluye: ['/dashboard'] },
+  { etiqueta: 'Proyectos', href: '/proyectos', incluye: ['/dashboard', '/demos/prontuario'] },
   { etiqueta: 'CV', href: '/cv' },
 ];
 const actual = Astro.url.pathname.replace(/\/$/, '') || '/';

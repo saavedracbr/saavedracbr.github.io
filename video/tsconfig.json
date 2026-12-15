@@ -10,5 +10,5 @@
     "allowImportingTsExtensions": true,
     "forceConsistentCasingInFileNames": true
   },
-  "include": ["src", "../src/data/demos/huellero.ts", "../src/data/demos/turnos.ts"]
+  "include": ["src", "../src/data/demos/huellero.ts", "../src/data/demos/turnos.ts", "../src/data/demos/prontuario.ts"]
 }

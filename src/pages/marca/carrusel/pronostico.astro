@@ -1,0 +1,184 @@
+---
+/**
+ * Lámina del post del 19 ene.: "¿Por qué no usé una regresión?" (datatón CITRAD).
+ * Una sola lámina: `npm run carruseles` la saca también en PNG
+ * (`docs/marca/lamina-pronostico.png`).
+ *
+ * Sigue el hilo del post del BSG ("Corregí mi modelo y el error subió"): medir el
+ * error antes de confiar en un modelo. Las cifras salen del pitch de la datatón
+ * (`pitch/src/datos/pitch.json`, `backtest.B2C`, del 27 nov.): backtest del 1 al
+ * 31 oct., mostrador, base = promedio de 4 semanas. Si el pitch cambia, hay que
+ * revisar este archivo a mano.
+ */
+import Carrusel from '../../../components/marca/Carrusel.astro';
+import PieLamina from '../../../components/marca/PieLamina.astro';
+
+// WAPE del mostrador en el backtest de octubre (backtest.B2C.modelos).
+const MODELOS = [
+  { nombre: 'Ponderado 4 semanas', wape: 0.211653, recomendado: true },
+  { nombre: 'Mediana 4 semanas', wape: 0.215155 },
+  { nombre: 'Promedio 4 semanas', wape: 0.223238, base: true },
+  { nombre: 'Nivel 28 días × día', wape: 0.230526 },
+  { nombre: 'Semana anterior', wape: 0.2562 },
+];
+const base = MODELOS.find((m) => m.base)!;
+const ganador = MODELOS.find((m) => m.recomendado)!;
+const ventaja = (base.wape - ganador.wape) * 100;
+if (ventaja < 1 || ventaja > 1.5) throw new Error(`carrusel/pronostico: el ganador ya no le gana al base por poco más de 1 punto (${ventaja}).`);
+const ESCALA = 0.3;
+const pct = (x: number) => `${(x * 100).toFixed(1)} %`;
+---
+
+<Carrusel titulo="Lámina: ¿Por qué no usé una regresión?">
+  <section class="lamina">
+    <p class="antetitulo">Datatón CITRAD · pronóstico del mostrador</p>
+    <h2 class="titulo">¿Por qué no usé una regresión?</h2>
+    <p class="porque">
+      Tenía enero, setiembre y octubre: meses no consecutivos. No hay tendencia ni estacionalidad que estimar con
+      confianza.
+    </p>
+
+    <div class="backtest">
+      <p class="cabecera">Backtest de octubre · error típico (WAPE)</p>
+      <ol class="modelos">
+        {
+          MODELOS.map((m) => (
+            <li class:list={[m.recomendado && 'ganador', m.base && 'base']}>
+              <span class="nombre">
+                {m.nombre}
+                {m.base && <span class="marca"> (base)</span>}
+              </span>
+              <span class="pista">
+                <span class="barra" style={`width: ${(m.wape / ESCALA) * 100}%`} />
+              </span>
+              <span class="valor">{pct(m.wape)}</span>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+
+    <ul class="reglas">
+      <li>Cada día de octubre se pronosticó solo con la historia anterior.</li>
+      <li>Otro modelo se recomienda solo si <span class="acento">le gana al base</span>. El ponderado gana por {ventaja.toFixed(1)} puntos, y la app avisa que es un solo mes de prueba.</li>
+    </ul>
+    <PieLamina numero={1} total={1} />
+  </section>
+</Carrusel>
+
+<style>
+  .titulo {
+    font-size: 64px;
+  }
+
+  .porque {
+    margin-top: 24px;
+    font-size: 34px;
+    line-height: 1.35;
+    color: #2f3a48;
+  }
+
+  .backtest {
+    margin-top: 36px;
+    padding: 28px 32px;
+    border-radius: 20px;
+    background: #ffffff;
+    border: 2px solid #d5dbe3;
+  }
+
+  .cabecera {
+    font-family: var(--font-mono), Consolas, monospace;
+    font-size: 23px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #145c8c;
+  }
+
+  .modelos {
+    margin-top: 20px;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 16px;
+  }
+
+  .modelos li {
+    display: grid;
+    grid-template-columns: 375px 1fr 120px;
+    gap: 18px;
+    align-items: center;
+    font-size: 27px;
+    color: #4a5563;
+  }
+
+  .pista {
+    height: 34px;
+    border-radius: 8px;
+    background: #eef1f5;
+    overflow: hidden;
+  }
+
+  .barra {
+    display: block;
+    height: 100%;
+    background: #c3ccd8;
+  }
+
+  .valor {
+    font-family: var(--font-mono), Consolas, monospace;
+    text-align: right;
+  }
+
+  .base .nombre,
+  .base .valor {
+    color: #151a21;
+    font-weight: 600;
+  }
+
+  .base .barra {
+    background: #8a95a3;
+  }
+
+  .marca {
+    font-weight: 400;
+    color: #4a5563;
+  }
+
+  .ganador .nombre,
+  .ganador .valor {
+    color: #145c8c;
+    font-weight: 600;
+  }
+
+  .ganador .barra {
+    background: #145c8c;
+  }
+
+  .reglas {
+    margin-top: 32px;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 18px;
+    font-size: 31px;
+    line-height: 1.35;
+    color: #2f3a48;
+  }
+
+  .reglas li {
+    position: relative;
+    padding-left: 38px;
+  }
+
+  .reglas li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 14px;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: #3f8fc4;
+  }
+</style>

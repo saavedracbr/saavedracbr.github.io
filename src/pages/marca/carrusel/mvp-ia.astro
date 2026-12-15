@@ -1,0 +1,206 @@
+---
+/**
+ * Carrusel del post del 22 dic.: los 4 criterios de la charla "De la idea al MVP
+ * con IA" (Círculo TIM, U. de Lima, 17 nov. 2026).
+ *
+ * Los criterios, los pasos de la demo y la plantilla de señal son los de la
+ * charla y su kit (repo `charla-tim`: `src/content/talk.ts` y `prompts.ts`,
+ * publicados en tim.saavedracbr.com). Se copian aquí porque ese repo no forma
+ * parte de este build. Allqu es una marca ficticia, la de la demo.
+ *
+ * La captura es Canvas de Gemini con la landing ya conectada a la lista de
+ * espera, recortada para que no se vean la foto de perfil ni el enlace del
+ * formulario.
+ */
+import { Image } from 'astro:assets';
+import Carrusel from '../../../components/marca/Carrusel.astro';
+import PieLamina from '../../../components/marca/PieLamina.astro';
+import canvas from '../../../assets/marca/tim/allqu-canvas.jpg';
+
+const CRITERIOS = [
+  {
+    titulo: 'El contexto pesa más que el prompt',
+    detalle: 'Sin contexto, la IA le escribe a un cliente genérico.',
+    practica: 'Antes de pedir la landing de Allqu, pegamos su lienzo: el cliente, el dolor y el beneficio.',
+  },
+  {
+    titulo: 'La IA construye; el cliente valida',
+    detalle: 'Una landing bonita no es evidencia. Un correo inscrito, sí.',
+    practica: 'Todos los botones abren una lista de espera en Google Forms, y cada inscripción cae en Sheets.',
+  },
+  {
+    titulo: 'Verifica lo que afirma',
+    detalle: 'Cifras, precios y competidores: confirma la fuente antes de usarlos.',
+    practica: 'Si la IA cita el precio de un competidor, búscalo en su tienda antes de ponerlo en la página.',
+  },
+  {
+    titulo: 'Define la señal antes de lanzar',
+    detalle: 'Si la decides después de ver los números, cualquier resultado te va a parecer bueno.',
+    practica:
+      'Si en 7 días, de N personas que vean la página, se inscriben al menos X, seguimos. Si no, cambiamos el cliente, el mensaje o la oferta.',
+  },
+];
+
+const PASOS = [
+  'Pegar el lienzo como contexto',
+  'Prompt maestro en Canvas: la landing completa',
+  'Una iteración en lenguaje natural',
+  'Conectar la lista de espera',
+  'Descargar y publicar con un enlace',
+];
+
+const TOTAL = 3 + CRITERIOS.length;
+---
+
+<Carrusel titulo="Carrusel: de la idea al MVP con IA">
+  <section class="lamina">
+    <p class="antetitulo">Charla · Círculo TIM · U. de Lima</p>
+    <h1>Una landing bonita no es evidencia.</h1>
+    <p class="texto">Un correo inscrito, sí.</p>
+    <p class="texto">
+      Es uno de los <span class="acento">4 criterios</span> que compartí en «De la idea al MVP con IA», con
+      emprendedores del círculo.
+    </p>
+    <PieLamina numero={1} total={TOTAL} />
+  </section>
+
+  {
+    CRITERIOS.map((c, i) => (
+      <section class="lamina">
+        <p class="antetitulo">Criterio {i + 1} de {CRITERIOS.length}</p>
+        <p class="numero-grande" aria-hidden="true">
+          {i + 1}
+        </p>
+        <h2>{c.titulo}</h2>
+        <p class="texto">{c.detalle}</p>
+        <div class="practica">
+          <p class="etiqueta">En la práctica</p>
+          <p class="cuerpo">{c.practica}</p>
+        </div>
+        <PieLamina numero={i + 2} total={TOTAL} />
+      </section>
+    ))
+  }
+
+  <section class="lamina">
+    <p class="antetitulo">La demo · Allqu, marca ficticia</p>
+    <h2 class="titulo-demo">Del lienzo a un enlace público, en 5 pasos.</h2>
+    <Image src={canvas} alt="" width={904} loading="eager" class="captura" />
+    <ol class="pasos">
+      {
+        PASOS.map((p, i) => (
+          <li>
+            <span class="numero">{i + 1}</span>
+            <span>{p}</span>
+          </li>
+        ))
+      }
+    </ol>
+    <PieLamina numero={TOTAL - 1} total={TOTAL} />
+  </section>
+
+  <section class="lamina">
+    <p class="antetitulo">Para llevarse</p>
+    <h1>Cuenta inscripciones, no opiniones.</h1>
+    <ul class="puntos">
+      <li>Conecta el botón a un formulario.</li>
+      <li>Publica la página y envíala a 10 clientes reales.</li>
+      <li>Compara lo que pasó con la señal que definiste antes.</li>
+    </ul>
+    <p class="kit">El kit con los prompts:<br />tim.saavedracbr.com/kit</p>
+    <PieLamina numero={TOTAL} total={TOTAL} />
+  </section>
+</Carrusel>
+
+<style>
+  .numero-grande {
+    margin-top: 12px;
+    font-family: var(--font-mono), Consolas, monospace;
+    font-size: 150px;
+    line-height: 1;
+    font-weight: 600;
+    color: #c3ccd8;
+  }
+
+  .numero-grande + h2 {
+    margin-top: 8px;
+  }
+
+  .practica {
+    margin-top: 48px;
+    padding: 32px 36px;
+    border-radius: 20px;
+    background: #ffffff;
+    border: 2px solid #d5dbe3;
+    border-left: 8px solid #3f8fc4;
+  }
+
+  .practica .etiqueta {
+    font-family: var(--font-mono), Consolas, monospace;
+    font-size: 24px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #145c8c;
+  }
+
+  .practica .cuerpo {
+    margin-top: 12px;
+    font-size: 36px;
+    line-height: 1.36;
+    color: #2f3a48;
+  }
+
+  .titulo-demo {
+    font-size: 58px;
+  }
+
+  .captura {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin-top: 40px;
+    border-radius: 18px;
+    border: 2px solid #d5dbe3;
+  }
+
+  .pasos {
+    margin-top: 36px;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 14px;
+    font-size: 33px;
+    line-height: 1.25;
+    color: #2f3a48;
+  }
+
+  .pasos li {
+    display: grid;
+    grid-template-columns: 48px 1fr;
+    gap: 20px;
+    align-items: center;
+  }
+
+  .numero {
+    width: 48px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: #ffffff;
+    border: 3px solid #3f8fc4;
+    color: #145c8c;
+    font-family: var(--font-mono), Consolas, monospace;
+    font-size: 22px;
+    font-weight: 600;
+  }
+
+  .kit {
+    margin-top: 56px;
+    font-family: var(--font-mono), Consolas, monospace;
+    font-size: 30px;
+    color: #145c8c;
+  }
+</style>
