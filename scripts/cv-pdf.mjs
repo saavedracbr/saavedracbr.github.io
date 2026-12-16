@@ -7,6 +7,9 @@
  * - `npm run cv:feria`: el CV impreso de la feria, con la UTM de la feria en el QR.
  *   Construye aparte en `dist-feria/` (con CV_CANAL=feria), imprime a
  *   `docs/cv-feria.pdf`, que no se publica, y borra `dist-feria/`.
+ * - `npm run cv:datos` (`--variante=datos`): una variante de src/data/cv-variantes.ts.
+ *   Construye aparte en `dist-cv-datos/` (con CV_VARIANTE=datos), imprime a
+ *   `docs/cv-datos.pdf`, que no se publica, y borra la carpeta.
  *
  * En los dos casos levanta `astro preview` en un puerto libre y verifica que el
  * CV no se pase de la hoja, que el PDF tenga **una sola página** y que traiga
@@ -22,9 +25,16 @@ const RAIZ = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const NOMBRE = 'cv-bruno-saavedra.pdf';
 const PUERTO = 4329;
 const FERIA = process.argv.includes('--feria');
+const VARIANTE = process.argv.find((a) => a.startsWith('--variante='))?.split('=')[1];
+// La feria y las variantes se construyen aparte y no tocan el CV publicado.
+const APARTE = FERIA || Boolean(VARIANTE);
 
-const DIST = join(RAIZ, FERIA ? 'dist-feria' : 'dist');
-const SALIDA = FERIA ? join(RAIZ, 'docs', 'cv-feria.pdf') : join(RAIZ, 'public', NOMBRE);
+const DIST = join(RAIZ, FERIA ? 'dist-feria' : VARIANTE ? `dist-cv-${VARIANTE}` : 'dist');
+const SALIDA = FERIA
+  ? join(RAIZ, 'docs', 'cv-feria.pdf')
+  : VARIANTE
+    ? join(RAIZ, 'docs', `cv-${VARIANTE}.pdf`)
+    : join(RAIZ, 'public', NOMBRE);
 
 function imprimir(navegador, url, salida) {
   return headless(
@@ -66,6 +76,11 @@ if (FERIA) {
   process.env.CV_CANAL = 'feria';
   console.log('Construyendo el CV de la feria en dist-feria/');
   await build({ root: RAIZ, outDir: DIST, logLevel: 'warn' });
+} else if (VARIANTE) {
+  // cv.astro lee CV_VARIANTE al construir (ver src/data/cv-variantes.ts).
+  process.env.CV_VARIANTE = VARIANTE;
+  console.log(`Construyendo la variante «${VARIANTE}» del CV en ${relative(RAIZ, DIST)}/`);
+  await build({ root: RAIZ, outDir: DIST, logLevel: 'warn' });
 } else if (!existsSync(join(DIST, 'cv', 'index.html'))) {
   console.error('Falta dist/cv/. Corre primero `npm run build` (o usa `npm run cv`).');
   process.exit(1);
@@ -83,11 +98,11 @@ try {
   await imprimir(navegador, url, SALIDA);
 } finally {
   await servidor.stop();
-  if (FERIA) rmSync(DIST, { recursive: true, force: true });
+  if (APARTE) rmSync(DIST, { recursive: true, force: true });
 }
 
 const { paginas, fuentesIncrustadas, kb } = verificar(SALIDA);
-if (!FERIA) copyFileSync(SALIDA, join(DIST, NOMBRE));
+if (!APARTE) copyFileSync(SALIDA, join(DIST, NOMBRE));
 const destino = relative(RAIZ, SALIDA).replaceAll('\\', '/');
 console.log(`PDF: ${destino} · ${kb} KB · ${paginas} página(s) · fuentes incrustadas: ${fuentesIncrustadas ? 'sí' : 'no'}`);
 

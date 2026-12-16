@@ -24,6 +24,7 @@ import {
   idiomas,
   actividades,
 } from '../data/perfil.ts';
+import { varianteCv } from '../data/cv-variantes.ts';
 import { GA4_ID, urlConUtm, type Canal } from '../data/medicion.ts';
 import { ruta, urlAbsoluta, urlVisible } from '../utils/rutas.ts';
 
@@ -40,8 +41,20 @@ const qrSvg = await QRCode.toString(urlQr, {
   color: { dark: '#151a21', light: '#0000' },
 });
 
+// Una variante (`npm run cv:datos`, con CV_VARIANTE) cambia el perfil, los proyectos y las
+// habilidades; sin ella sale el CV del sitio. Ver src/data/cv-variantes.ts.
+const variante = varianteCv(process.env.CV_VARIANTE);
+const resumenCv = variante?.resumenCv ?? oferta.resumenCv;
+const habilidadesCv = variante?.habilidades ?? habilidades;
+
 const certificadosCv = certificados.filter((c) => c.enCv);
-const proyectosCv = proyectos.filter((p) => p.enCv);
+const proyectosCv = variante
+  ? variante.proyectos.map((slug) => {
+      const p = proyectos.find((x) => x.slug === slug);
+      if (!p) throw new Error(`La variante de CV pide el proyecto «${slug}», que no existe.`);
+      return { ...p, ...variante.cambiosProyecto?.[slug] };
+    })
+  : proyectos.filter((p) => p.enCv);
 // Un proyecto que enlaza a un certificado de la lista no repite el enlace: ya está en Certificaciones.
 const urlsCertificados = new Set(certificadosCv.map((c) => c.url));
 const anio = (fecha: string | null) => fecha?.split(' ').at(-1);
@@ -112,7 +125,7 @@ const contacto = [
 
       <section>
         <h2>Perfil</h2>
-        <p>{oferta.resumenCv} <strong>{oferta.disponibilidad}.</strong></p>
+        <p>{resumenCv} <strong>{oferta.disponibilidad}.</strong></p>
       </section>
 
       <section>
@@ -216,7 +229,7 @@ const contacto = [
         <h2>Habilidades e idiomas</h2>
         <ul class="habilidades">
           {
-            habilidades.map((h) => (
+            habilidadesCv.map((h) => (
               <li>
                 <strong>{h.grupo}:</strong> {h.items.join(' · ')}
               </li>
