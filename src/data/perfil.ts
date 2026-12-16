@@ -127,7 +127,9 @@ export const oferta = {
   frase:
     'Digitalizo operaciones: llevo procesos de planta y de back-office del Excel y el papel a ERP, automatización y datos.',
   busqueda:
-    'Busco prácticas preprofesionales en mejora continua y procesos, transformación digital y ERP, planeamiento y supply chain, o analítica de operaciones.',
+    'Busco prácticas preprofesionales en mejora continua y procesos, transformación digital y ERP, planeamiento y supply chain, o analítica de operaciones. Disponibilidad inmediata.',
+  /** Desde el 16 dic. 2026. Va en negrita al final del perfil del CV. */
+  disponibilidad: 'Disponibilidad inmediata',
   /** Resumen de tres líneas para la cabecera del CV (el título ya va en la cabecera). */
   resumenCv:
     'Digitalizo operaciones: llevo procesos de planta y de back-office del Excel y el papel a ERP, automatización y datos. Desde 2023 lidero el ERP Odoo de una planta de POP y packaging: lo migré de Odoo 17 a 19 y suma 23 módulos propios en producción. Vengo de ventas B2B: veo el proceso desde el sistema y desde el cliente.',
@@ -321,7 +323,8 @@ export const proyectos: Proyecto[] = [
     herramientas: ['Python (Streamlit)', 'APIs de Google', 'Data Studio'],
     estado: 'En alfa',
     grupo: 'producto',
-    enCv: true,
+    // Salió del CV el 16 dic. 2026 para que entre la datatón (pieza pública y más cercana a datos).
+    enCv: false,
   },
   {
     slug: 'dashboard-matricula',
@@ -360,10 +363,14 @@ export const proyectos: Proyecto[] = [
     periodo: 'nov. 2026',
     resumen:
       'Tres reportes de ventas de una pastelería convertidos en una app de 16 páginas: venta neta, clientes empresa, pronóstico con backtest, combos y la orden de producción del día.',
+    resumenCv:
+      'App de 16 páginas y 120 pruebas: venta neta, clientes empresa, pronóstico con backtest de 5 modelos y producción del día.',
     herramientas: ['Python', 'Streamlit', 'Google Cloud', 'Gemini'],
     grupo: 'datos',
-    enCv: false,
+    enCv: true,
     pagina: { etiqueta: 'Ver el pitch', url: '/demos/pasteleria/' },
+    // Solo lo usa el CV (el grupo "datos" de /proyectos enlaza con `pagina`).
+    enlace: { etiqueta: 'Pitch', url: `${persona.web}/demos/pasteleria/` },
   },
   {
     slug: 'prontuario',
@@ -467,7 +474,8 @@ export const actividades: Actividad[] = [
     detalle: 'Ponente en el Círculo Trends & Innovation Marketing · U. de Lima',
     fecha: '17 nov. 2026',
     url: 'https://tim.saavedracbr.com/',
-    enCv: false,
+    enCv: true,
+    nombreCv: 'Ponente en el Círculo TIM: «De la idea al MVP con IA»',
   },
   {
     nombre: 'Círculo Inteligencia de Datos en Marketing',
@@ -651,5 +659,5 @@ export const habilidades: GrupoHabilidades[] = [
 /** El nivel se muestra tal cual. Inglés: B2, nunca C1 (el Duolingo Score no es una certificación). */
 export const idiomas = [
   { idioma: 'Español', nivel: 'nativo' },
-  { idioma: 'Inglés', nivel: 'B2, Duolingo Score 128/160, oct. 2026' },
+  { idioma: 'Inglés', nivel: 'B2, Duolingo Score 129/160, nov. 2026' },
 ] as const;
