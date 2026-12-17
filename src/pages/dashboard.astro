@@ -1,12 +1,17 @@
 ---
+import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import { URL_DASHBOARD } from '../data/perfil.ts';
 import {
-  DASHBOARD_INCRUSTABLE,
-  URL_DASHBOARD_EMBED,
+  HERRAMIENTA_DASHBOARD,
+  URL_POWERBI_EMBED,
+  URL_POWERBI_REPO,
   matricula,
   resumenMatricula,
   paginasDashboard,
+  industrial,
+  crecimientoCarreras,
+  embudo,
 } from '../data/dashboard.ts';
 import { ruta } from '../utils/rutas.ts';
 
@@ -14,6 +19,7 @@ const { inicio, pico, crecimiento } = resumenMatricula;
 const ultimo = matricula[matricula.length - 1];
 const maximo = Math.max(...matricula.map((m) => m.miles));
 const fmt = (miles: number) => miles.toFixed(1);
+const miles = (n: number) => n.toLocaleString('en-US');
 
 // Desde 2021, el segundo semestre siempre queda por debajo del primero del mismo año.
 const anios = [...new Set(matricula.map((m) => m.periodo.slice(0, 4)))];
@@ -24,12 +30,20 @@ const segundoMenor = anios
     const s2 = matricula.find((m) => m.periodo === `${a}-2`);
     return !s1 || !s2 || s2.miles < s1.miles;
   });
+
+const [primera, segunda] = crecimientoCarreras;
+const { postulantes, tasaIngreso } = embudo;
+const enlacePrincipal = URL_POWERBI_EMBED
+  ? { etiqueta: 'Abrir el dashboard en Power BI', url: URL_POWERBI_EMBED }
+  : URL_POWERBI_REPO
+    ? { etiqueta: 'Ver el proyecto Power BI en GitHub', url: URL_POWERBI_REPO }
+    : null;
 ---
 
 <Base
   titulo="Dashboard: matrícula en la U. de Lima"
   imagen="dashboard"
-  descripcion={`La investigación de mercado de ULiManager, en Data Studio: la matrícula de la U. de Lima creció ${crecimiento} % entre ${inicio.periodo} y ${pico.periodo}.`}
+  descripcion={`La investigación de mercado de ULiManager, en ${HERRAMIENTA_DASHBOARD}: la matrícula de la U. de Lima creció ${crecimiento} % entre ${inicio.periodo} y ${pico.periodo}.`}
 >
   <article class="mx-auto max-w-4xl px-4 pb-20 pt-10 sm:px-6 sm:pt-14">
     <a href={ruta('/proyectos#producto')} class="text-sm text-[var(--texto-suave)] no-underline hover:text-[var(--acento)]"
@@ -41,21 +55,25 @@ const segundoMenor = anios
       <p class="mt-5 max-w-2xl text-lg text-[var(--texto-suave)]">
         Es la investigación de mercado de ULiManager, mi app para universitarios: el alumnado de la U. de Lima como
         mercado de entrada. Reuní los datos públicos de matrícula, postulantes e ingresantes por carrera y los convertí
-        en un dashboard de 4 páginas. Aquí cuento qué encontré.
+        en un dashboard de {paginasDashboard.length} páginas en {HERRAMIENTA_DASHBOARD}. Aquí cuento qué encontré.
       </p>
-      <div class="mt-8 flex flex-wrap gap-3">
-        <a
-          href={URL_DASHBOARD}
-          target="_blank"
-          rel="noopener"
-          class="rounded-[var(--radius-card)] bg-[var(--acento)] px-5 py-3 font-medium text-white no-underline hover:opacity-90 dark:text-[var(--color-ink-950)]"
-          >Abrir el dashboard interactivo <span aria-hidden="true">↗</span></a
+      <div class="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
+        {
+          enlacePrincipal && (
+            <a
+              href={enlacePrincipal.url}
+              target="_blank"
+              rel="noopener"
+              class="rounded-[var(--radius-card)] bg-[var(--acento)] px-5 py-3 font-medium text-white no-underline hover:opacity-90 dark:text-[var(--color-ink-950)]"
+            >
+              {enlacePrincipal.etiqueta} <span aria-hidden="true">↗</span>
+            </a>
+          )
+        }
+        <a href={URL_DASHBOARD} target="_blank" rel="noopener" class="text-sm font-medium text-[var(--acento)]"
+          >Primera versión, en Data Studio <span aria-hidden="true">↗</span></a
         >
       </div>
-      <p class="mt-3 text-sm text-[var(--texto-suave)]">
-        Hecho en Data Studio (antes Looker Studio). En computadora también lo puedes usar más abajo, sin salir de la
-        página.
-      </p>
     </header>
 
     <dl class="mt-12 grid gap-4 sm:grid-cols-3">
@@ -68,8 +86,10 @@ const segundoMenor = anios
         <dd class="order-first text-3xl font-semibold tracking-tight text-[var(--acento)]">{fmt(pico.miles)} mil</dd>
       </div>
       <div class="flex flex-col rounded-[var(--radius-card)] border border-[var(--borde)] bg-[var(--superficie)] p-5">
-        <dt class="text-sm text-[var(--texto-suave)]">páginas de análisis</dt>
-        <dd class="order-first text-3xl font-semibold tracking-tight text-[var(--acento)]">{paginasDashboard.length}</dd>
+        <dt class="text-sm text-[var(--texto-suave)]">
+          tasa de ingreso en {tasaIngreso.hasta.periodo} ({tasaIngreso.desde.pct} % en {tasaIngreso.desde.periodo})
+        </dt>
+        <dd class="order-first text-3xl font-semibold tracking-tight text-[var(--acento)]">{tasaIngreso.hasta.pct} %</dd>
       </div>
     </dl>
 
@@ -90,11 +110,25 @@ const segundoMenor = anios
           )
         }
         <li>
-          <strong>Los postulantes se concentran en el primer semestre</strong> de cada año: ahí están los picos de la
-          serie.
+          <strong>Más postulantes, más selección.</strong> En el semestre 1, los postulantes pasaron de {
+            miles(postulantes.desde.valor)
+          } ({postulantes.desde.periodo}) a {miles(postulantes.hasta.valor)} ({postulantes.hasta.periodo}), y la tasa de
+          ingreso bajó de {tasaIngreso.desde.pct} % ({tasaIngreso.desde.periodo}) a {tasaIngreso.hasta.pct} % ({
+            tasaIngreso.hasta.periodo
+          }).
         </li>
         <li>
-          <strong>Ingeniería Industrial es la carrera con más alumnos matriculados</strong> en el periodo analizado.
+          <strong>Ing. Industrial sigue siendo la carrera más grande en el acumulado, pero se encoge:</strong> bajó {
+            industrial.caida
+          } % (de {miles(industrial.alumnos2020)} a {miles(industrial.alumnos2025)} alumnos) y su peso pasó de {
+            industrial.pesoInicio
+          } % a {industrial.pesoFin} %. En {industrial.superadaPor.periodo}, {industrial.superadaPor.carrera} la superó
+          por {industrial.superadaPor.diferencia} alumnos.
+        </li>
+        <li>
+          <strong>Las que más crecen:</strong> {primera.carrera} (+{primera.crecimiento} %) y {segunda.carrera} (+{
+            segunda.crecimiento
+          } %), de 2020-1 a 2025-1.
         </li>
       </ol>
     </section>
@@ -130,53 +164,89 @@ const segundoMenor = anios
           }
         </tbody>
       </table>
-      <p class="mt-4 text-sm text-[var(--texto-suave)]">Fuente: mi dashboard "Alumnado ULima", con datos públicos.</p>
+      <p class="mt-4 text-sm text-[var(--texto-suave)]">Fuente: mi dashboard de matrícula, con datos públicos.</p>
     </figure>
 
     {
-      DASHBOARD_INCRUSTABLE && (
+      URL_POWERBI_EMBED && (
         <figure class="mt-12 hidden md:block">
           <figcaption class="font-semibold">
             Pruébalo aquí
-            <span class="font-normal text-[var(--texto-suave)]">
-              · cambia de página con el menú de la izquierda del dashboard
-            </span>
+            <span class="font-normal text-[var(--texto-suave)]"> · cambia de página con las pestañas de abajo</span>
           </figcaption>
           <iframe
-            src={URL_DASHBOARD_EMBED}
-            title="Dashboard Alumnado ULima en Data Studio"
+            src={URL_POWERBI_EMBED}
+            title="Dashboard de matrícula de la U. de Lima en Power BI"
             loading="lazy"
             allowfullscreen
-            class="mt-4 aspect-[4/3] w-full rounded-[var(--radius-card)] border border-[var(--borde)] bg-[var(--superficie)]"
-            sandbox="allow-storage-access-by-user-activation allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"
+            class="mt-4 aspect-[16/10] w-full rounded-[var(--radius-card)] border border-[var(--borde)] bg-[var(--superficie)]"
+            sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"
           />
         </figure>
       )
     }
 
     <section class="mt-14" aria-labelledby="paginas">
-      <h2 id="paginas" class="text-2xl font-semibold tracking-tight">Las 4 páginas del dashboard</h2>
-      <dl class="mt-5 grid gap-3 sm:grid-cols-2">
+      <h2 id="paginas" class="text-2xl font-semibold tracking-tight">
+        Las {paginasDashboard.length} páginas del dashboard
+      </h2>
+      <p class="mt-2 max-w-2xl text-[var(--texto-suave)]">
+        Capturas del informe en Power BI Desktop, con el último periodo (2025-2). Toca una para verla en grande.
+      </p>
+      <div class="mt-6 grid gap-8">
         {
           paginasDashboard.map((p, i) => (
-            <div class="rounded-[var(--radius-card)] border border-[var(--borde)] bg-[var(--superficie)] p-4">
-              <dt class="font-semibold">
-                <span class="font-mono text-eyebrow text-[var(--acento)]">{String(i + 1).padStart(2, '0')}</span>{' '}
-                {p.titulo}
-              </dt>
-              <dd class="mt-1 text-sm text-[var(--texto-suave)]">{p.detalle}</dd>
-            </div>
+            <figure>
+              <figcaption>
+                <span class="font-semibold">
+                  <span class="font-mono text-eyebrow text-[var(--acento)]">{String(i + 1).padStart(2, '0')}</span>{' '}
+                  {p.titulo}
+                </span>
+                <span class="text-sm text-[var(--texto-suave)]"> · {p.detalle}</span>
+              </figcaption>
+              <a href={p.captura.src} target="_blank" rel="noopener" class="mt-3 block">
+                <Image
+                  src={p.captura}
+                  alt={p.alt}
+                  widths={[640, 960, 1280, 1647]}
+                  sizes="(min-width: 896px) 52rem, calc(100vw - 2rem)"
+                  loading={i === 0 ? 'eager' : 'lazy'}
+                  class="w-full rounded-[var(--radius-card)] border border-[var(--borde)]"
+                />
+              </a>
+            </figure>
           ))
         }
-      </dl>
+      </div>
     </section>
 
     <section class="mt-14" aria-labelledby="como">
       <h2 id="como" class="text-2xl font-semibold tracking-tight">Cómo lo hice</h2>
       <ul class="hallazgos mt-5 grid gap-3">
-        <li>Reuní las cifras públicas de cada periodo y las ordené en una sola tabla por carrera y semestre.</li>
-        <li>Separé cuatro medidas que suelen mezclarse: postulantes, ingresantes, ingresantes matriculados y alumnos matriculados.</li>
+        <li>Reuní las cifras públicas de cada periodo en una sola tabla por carrera y semestre.</li>
+        <li>
+          En Power Query tipé los datos, separé el periodo en año y semestre y limpié los nombres de carrera. El modelo es
+          una estrella: un hecho de matrícula y las dimensiones de periodo y carrera.
+        </li>
+        <li>
+          Separé cuatro medidas que suelen mezclarse: postulantes, ingresantes, ingresantes matriculados y alumnos
+          matriculados. Con DAX calculé la tasa de ingreso, la conversión a matrícula, el peso de cada carrera y la
+          variación interanual contra el mismo semestre, porque el semestre 2 siempre es más bajo.
+        </li>
         <li>Armé una página por pregunta, para que cualquiera lo lea sin saber de datos.</li>
+        <li>
+          La primera versión la hice en Data Studio. Al pasarla a Power BI, sumé la página del embudo de admisión, y las
+          cifras de las dos versiones cuadran periodo a periodo.
+        </li>
+        {
+          URL_POWERBI_REPO && (
+            <li>
+              El proyecto está en <a href={URL_POWERBI_REPO} target="_blank" rel="noopener">GitHub</a> en formato PBIP:
+              el modelo y las medidas DAX en TMDL y las páginas en JSON, legibles sin abrir Power BI. Trae el CSV y un
+              parámetro con su carpeta, para abrirlo y actualizarlo en cualquier Power BI Desktop.
+            </li>
+          )
+        }
       </ul>
       <p class="mt-6">
         <a href={ruta('/proyectos#producto')} class="font-medium text-[var(--acento)]"

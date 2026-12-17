@@ -1,20 +1,35 @@
 /**
- * Dashboard "Alumnado ULima" (Data Studio, antes Looker Studio).
+ * Dashboard de matrícula de la U. de Lima.
  *
- * Las cifras de matrícula vienen de la tabla "Periodo / Alumnos" de la página
- * "Visión General por Carrera" del propio dashboard, leídas el 17 oct. 2026.
- * Si el dashboard se actualiza, se actualizan aquí.
+ * Desde el 16 dic. 2026 la versión principal está en Power BI (proyecto PBIP en
+ * `C:\Dev\Dashboard matricula PBI`). La primera versión, "Alumnado ULima" en
+ * Data Studio (`URL_DASHBOARD` en perfil.ts), queda como enlace secundario.
+ *
+ * Las cifras de abajo salen del modelo de Power BI (consultas DAX del 16 dic.
+ * 2026) y cuadran con la tabla "Periodo / Alumnos" de Data Studio. Si los datos
+ * se actualizan, se actualizan aquí.
+ *
+ * La cuenta de la U. de Lima no permite "Publicar en la web", así que el informe
+ * se muestra con capturas (`src/assets/dashboard/`, tomadas de Desktop) y el
+ * proyecto completo va en un repo público.
  */
-import { URL_DASHBOARD } from './perfil.ts';
+
+import capEvolucion from '../assets/dashboard/1-evolucion.png';
+import capCarreras from '../assets/dashboard/2-carreras.png';
+import capTendencia from '../assets/dashboard/3-tendencia.png';
+import capParticipacion from '../assets/dashboard/4-participacion.png';
+import capEmbudo from '../assets/dashboard/5-embudo.png';
+
+export const HERRAMIENTA_DASHBOARD = 'Power BI';
 
 /**
- * El informe permite insertarse en otros sitios (Archivo → Insertar informe en
- * Data Studio, habilitado el 17 oct. 2026). Si algún día se desactiva, poner
- * esto en `false` y la página queda solo con el botón al dashboard.
+ * URL de "Publicar en la web" de Power BI (`https://app.powerbi.com/view?r=…`).
+ * Con `null`, la página no lleva el informe incrustado.
  */
-export const DASHBOARD_INCRUSTABLE = true;
+export const URL_POWERBI_EMBED: string | null = null;
 
-export const URL_DASHBOARD_EMBED = `${URL_DASHBOARD.replace('/reporting/', '/embed/reporting/')}/page/p_4r1t3wd72d`;
+/** Repo público con el PBIP, si el informe no se puede publicar en la web. */
+export const URL_POWERBI_REPO: string | null = 'https://github.com/saavedracbr/dashboard-matricula-powerbi';
 
 /** Alumnos matriculados por periodo, en miles. */
 export const matricula = [
@@ -40,9 +55,59 @@ export const crecimientoMatricula = Math.round(((pico.miles - inicio.miles) / in
 
 export const resumenMatricula = { inicio, pico, crecimiento: crecimientoMatricula };
 
+/** Ing. Industrial: alumnos y peso en la matrícula. */
+export const industrial = {
+  alumnos2020: 5883,
+  alumnos2025: 5176,
+  /** 2020-1 contra 2025-1, en %. */
+  caida: 12,
+  pesoInicio: 26,
+  pesoFin: 17,
+  /** En 2025-2 Comunicación tuvo 4,953 alumnos e Ing. Industrial, 4,920. */
+  superadaPor: { carrera: 'Comunicación', periodo: '2025-2', diferencia: 33 },
+};
+
+/** Las carreras que más crecieron, 2025-1 contra 2020-1, en %. */
+export const crecimientoCarreras = [
+  { carrera: 'Ing. de Sistemas', crecimiento: 134 },
+  { carrera: 'Arquitectura', crecimiento: 104 },
+];
+
+/** Embudo de admisión del semestre 1. */
+export const embudo = {
+  postulantes: { desde: { periodo: '2020-1', valor: 6056 }, hasta: { periodo: '2025-1', valor: 8799 } },
+  tasaIngreso: { desde: { periodo: '2022-1', pct: 84 }, hasta: { periodo: '2025-1', pct: 61 } },
+};
+
 export const paginasDashboard = [
-  { titulo: 'Evolución histórica', detalle: 'Matriculados, postulantes e ingresantes por periodo, desde 2020.' },
-  { titulo: 'Visión general por carrera', detalle: 'Cuánto pesa cada carrera en la matrícula total.' },
-  { titulo: 'Evolución de matrícula por carrera', detalle: 'La matrícula de cada carrera, periodo a periodo.' },
-  { titulo: 'Participación por periodo', detalle: 'El peso de cada carrera en cada semestre.' },
+  {
+    titulo: 'Evolución histórica',
+    detalle: 'Matriculados, postulantes e ingresantes por periodo, desde 2020.',
+    captura: capEvolucion,
+    alt: 'Página de Power BI con cinco tarjetas (29,678 alumnos en 2025-2, +3.8 % interanual, +33 % desde 2020, 2,391 postulantes, 52.9 % de tasa de ingreso), la línea de alumnos por periodo y las columnas de postulantes e ingresantes.',
+  },
+  {
+    titulo: 'Visión general por carrera',
+    detalle: 'Cuánto pesa cada carrera en la matrícula del periodo.',
+    captura: capCarreras,
+    alt: 'Página de Power BI con las barras de alumnos por carrera en 2025-2 (Comunicación e Ing. Industrial arriba, con unos 5 mil cada una), una tabla de peso y variación interanual y un gráfico de ingenierías frente al resto (27 %).',
+  },
+  {
+    titulo: 'Evolución por carrera',
+    detalle: 'La matrícula de cada carrera y su crecimiento desde 2020.',
+    captura: capTendencia,
+    alt: 'Página de Power BI con un segmentador de carreras, las líneas de matrícula de cada carrera desde 2020 y las barras de crecimiento contra el mismo semestre de 2020, de Ing. de Sistemas (+123 %) a Ing. Industrial (−14 %).',
+  },
+  {
+    titulo: 'Participación por periodo',
+    detalle: 'El peso de cada carrera en cada semestre.',
+    captura: capParticipacion,
+    alt: 'Página de Power BI con columnas apiladas al 100 % por semestre: el bloque de Ing. Industrial se achica de 26 % a 17 % de la matrícula.',
+  },
+  {
+    titulo: 'Embudo de admisión',
+    detalle: 'De postulante a ingresante y de ingresante a matriculado.',
+    captura: capEmbudo,
+    alt: 'Página de Power BI con las tarjetas del embudo de 2025-2 (2,391 postulantes, 1,265 ingresantes, 1,198 matriculados), la tasa de ingreso cayendo frente a una conversión estable cerca de 95 % y una tabla del embudo por carrera.',
+  },
 ];

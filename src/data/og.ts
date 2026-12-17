@@ -91,7 +91,7 @@ export const tarjetasOg: TarjetaOg[] = [
     slug: 'dashboard',
     antetitulo: 'Producto propio · Investigación de mercado',
     titulo: '¿Cómo crece la U. de Lima?',
-    bajada: `La matrícula creció ${crecimiento} % entre ${inicio.periodo} y ${pico.periodo}: un dashboard de 4 páginas en Data Studio.`,
+    bajada: `La matrícula creció ${crecimiento} % entre ${inicio.periodo} y ${pico.periodo}: un dashboard de 5 páginas en Power BI.`,
   },
   {
     slug: 'cv',

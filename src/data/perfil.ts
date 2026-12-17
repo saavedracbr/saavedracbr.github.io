@@ -320,7 +320,7 @@ export const proyectos: Proyecto[] = [
     periodo: 'desde may. 2026',
     resumen:
       'App para universitarios: lee la matrícula y los sílabos, proyecta el promedio y sincroniza el horario con Google Calendar. Su investigación de mercado es un dashboard de matrícula de la U. de Lima desde 2020.',
-    herramientas: ['Python (Streamlit)', 'APIs de Google', 'Data Studio'],
+    herramientas: ['Python (Streamlit)', 'APIs de Google', 'Power BI'],
     estado: 'En alfa',
     grupo: 'producto',
     // Salió del CV el 16 dic. 2026 para que entre la datatón (pieza pública y más cercana a datos).
@@ -331,8 +331,8 @@ export const proyectos: Proyecto[] = [
     nombre: 'Dashboard de matrícula de la U. de Lima',
     contexto: 'Investigación de mercado de ULiManager',
     resumen:
-      'Matrícula, postulantes e ingresantes por carrera desde 2020, en un dashboard de 4 páginas.',
-    herramientas: ['Data Studio'],
+      'Matrícula, postulantes e ingresantes por carrera desde 2020, en un dashboard de 5 páginas con un embudo de admisión en DAX.',
+    herramientas: ['Power BI', 'Data Studio'],
     grupo: 'producto',
     // En el CV va dentro de ULiManager.
     enCv: false,
