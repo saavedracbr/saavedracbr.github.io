@@ -237,7 +237,14 @@ const contacto = [
           }
           <li>
             <strong>Idiomas:</strong>{' '}
-            {idiomas.map((i) => `${i.idioma} (${i.nivel})`).join(' · ')}
+            {
+              idiomas.map((i, n) => (
+                <>
+                  {n > 0 && ' · '}
+                  {i.idioma} ({i.url ? <a href={i.url}>{i.nivel}</a> : i.nivel})
+                </>
+              ))
+            }
           </li>
         </ul>
       </section>
@@ -472,7 +479,8 @@ const contacto = [
 
       .enlace-rol,
       .proyectos a,
-      .certificados a {
+      .certificados a,
+      .habilidades a {
         color: var(--acento) !important;
       }
 

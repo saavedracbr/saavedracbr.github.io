@@ -656,8 +656,15 @@ export const habilidades: GrupoHabilidades[] = [
   },
 ];
 
-/** El nivel se muestra tal cual. Inglés: B2, nunca C1 (el Duolingo Score no es una certificación). */
-export const idiomas = [
+/**
+ * El nivel se muestra tal cual. Inglés: C2 según el EF SET de 2 habilidades (lectura y escucha,
+ * 17 dic. 2026); en LinkedIn y Symplicity va "profesional completa", no bilingüe.
+ */
+export const idiomas: { idioma: string; nivel: string; url?: string }[] = [
   { idioma: 'Español', nivel: 'nativo' },
-  { idioma: 'Inglés', nivel: 'B2, Duolingo Score 129/160, nov. 2026' },
-] as const;
+  {
+    idioma: 'Inglés',
+    nivel: 'C2, EF SET 72/100 en lectura y comprensión auditiva, dic. 2026',
+    url: 'https://cert.efset.org/XuL5BG',
+  },
+];
