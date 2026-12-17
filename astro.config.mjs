@@ -2,10 +2,13 @@
 import { defineConfig, fontProviders } from 'astro/config';
 import tailwindcss from '@tailwindcss/vite';
 
-// Dónde se publica. Por defecto, el dominio definitivo en la raíz. Mientras el
-// DNS de saavedracbr.com siga apuntando a la landing POP, el sitio se sirve en
-// `saavedracbr.github.io`, también en la raíz: el repositorio es el sitio de
-// usuario de GitHub Pages.
+// Dónde se publica: saavedracbr.com, en la raíz. El repositorio es el sitio de
+// usuario de GitHub Pages; el dominio propio se configura en los ajustes de
+// Pages del repo (no hace falta un archivo CNAME, porque el deploy va por
+// Actions). En el DNS, el apex apunta con registros A a las IP de GitHub Pages
+// (185.199.108–111.153) y `www` es un CNAME a `saavedracbr.github.io`; tanto
+// `www` como `saavedracbr.github.io` redirigen con 301 a https://saavedracbr.com.
+// PUBLIC_SITE y PUBLIC_BASE permiten construir para otra URL sin tocar esto.
 const SITE = process.env.PUBLIC_SITE ?? 'https://saavedracbr.com';
 const BASE = process.env.PUBLIC_BASE ?? '/';
 
