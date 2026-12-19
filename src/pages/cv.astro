@@ -125,7 +125,7 @@ const contacto = [
 
       <section>
         <h2>Perfil</h2>
-        <p>{resumenCv} <strong>{oferta.disponibilidad}.</strong></p>
+        <p>{resumenCv}{oferta.busquedaActiva && <> <strong>{oferta.disponibilidad}.</strong></>}</p>
       </section>
 
       <section>

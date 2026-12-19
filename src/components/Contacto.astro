@@ -5,8 +5,10 @@ import { ruta } from '../utils/rutas.ts';
 ---
 
 <aside class="mt-16 rounded-[var(--radius-card)] bg-[var(--acento-suave)] p-6 sm:p-8" aria-labelledby="contacto">
-  <h2 id="contacto" class="text-xl font-semibold">¿Buscas a alguien así para una práctica?</h2>
-  <p class="mt-2 text-[var(--texto-suave)]">{oferta.busqueda}</p>
+  <h2 id="contacto" class="text-xl font-semibold">
+    {oferta.busquedaActiva ? '¿Buscas a alguien así para una práctica?' : '¿Conversamos?'}
+  </h2>
+  <p class="mt-2 text-[var(--texto-suave)]">{oferta.busquedaActiva ? oferta.busqueda : oferta.cierrePausa}</p>
   <div class="mt-5 flex flex-wrap gap-3">
     <a
       href={ruta('/cv-bruno-saavedra.pdf')}

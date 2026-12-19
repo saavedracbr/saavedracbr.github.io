@@ -126,13 +126,25 @@ export const persona = {
 export const oferta = {
   frase:
     'Digitalizo operaciones: llevo procesos de planta y de back-office del Excel y el papel a ERP, automatización y datos.',
+  /**
+   * Interruptor de la búsqueda de prácticas. En pausa desde el 19 dic. 2026, por los
+   * proyectos en BBA; se reactiva a inicios de abr. 2027 (docs/reactivacion-abr-2027.md).
+   * En `false`, la portada y el cierre muestran `presente` y `cierrePausa`, y el CV no
+   * lleva la disponibilidad.
+   */
+  busquedaActiva: false as boolean,
   busqueda:
     'Busco prácticas preprofesionales en mejora continua y procesos, transformación digital y ERP, planeamiento y supply chain, o analítica de operaciones. Disponibilidad inmediata.',
-  /** Desde el 16 dic. 2026. Va en negrita al final del perfil del CV. */
+  /** Portada, mientras la búsqueda está en pausa. */
+  presente:
+    'Lidero el ERP Odoo de BBA Pack, una planta de POP y packaging, donde desde diciembre de 2026 desarrollo nuevos proyectos.',
+  /** Cierre de las páginas de contenido, mientras la búsqueda está en pausa. */
+  cierrePausa: 'Si trabajas en procesos, ERP o datos y quieres intercambiar ideas, escríbeme.',
+  /** Desde el 16 dic. 2026. Va en negrita al final del perfil del CV, solo con la búsqueda activa. */
   disponibilidad: 'Disponibilidad inmediata',
   /** Resumen de tres líneas para la cabecera del CV (el título ya va en la cabecera). */
   resumenCv:
-    'Digitalizo operaciones: llevo procesos de planta y de back-office del Excel y el papel a ERP, automatización y datos. Desde 2023 lidero el ERP Odoo de una planta de POP y packaging: lo migré de Odoo 17 a 19 y suma 23 módulos propios en producción. Vengo de ventas B2B: veo el proceso desde el sistema y desde el cliente.',
+    'Digitalizo operaciones: llevo procesos de planta y de back-office del Excel y el papel a ERP, automatización y datos. Desde 2023 lidero el ERP Odoo de una planta de POP y packaging: lo migré de Odoo 17 a 19, suma 23 módulos propios en producción y hoy desarrollo sus nuevos proyectos. Vengo de ventas B2B: veo el proceso desde el sistema y desde el cliente.',
   rolesObjetivo: [
     'Mejora continua / Procesos / Transformación digital y consultoría ERP',
     'Planeamiento / Supply chain / Compras',

@@ -28,7 +28,9 @@ const masAlla = [
       {persona.titulo} · {persona.universidad}
     </p>
     <h1 class="mt-4 max-w-3xl text-hero font-semibold">{oferta.frase}</h1>
-    <p class="mt-6 max-w-2xl text-lg text-[var(--texto-suave)]">{oferta.busqueda}</p>
+    <p class="mt-6 max-w-2xl text-lg text-[var(--texto-suave)]">
+      {oferta.busquedaActiva ? oferta.busqueda : oferta.presente}
+    </p>
     <div class="mt-8 flex flex-wrap gap-3">
       <a
         href={ruta('/cv-bruno-saavedra.pdf')}
