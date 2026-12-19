@@ -20,7 +20,7 @@ src/
 scripts/cv-pdf.mjs   Imprime /cv a public/cv-bruno-saavedra.pdf con Edge headless.
 ```
 
-La carpeta `docs/` (diagnóstico, ofertas analizadas y textos de LinkedIn) es solo local: está en `.gitignore` porque el repositorio es público.
+La carpeta `docs/` (diagnóstico, textos de LinkedIn y Symplicity, y el kit de búsqueda) es solo local: está en `.gitignore` porque el repositorio es público.
 
 ## Comandos
 
